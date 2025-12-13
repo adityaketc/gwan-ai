@@ -697,6 +697,7 @@ CRITICAL RULES:
 User name: {current_user.get('name', 'friend')}
 
 Respond as Gwan - warm, present, and fully focused on listening."""
+    
 
     messages = [{"role": msg.get("role", "user"), "content": msg.get("content", "")} for msg in conversation_history[-15:]]
     messages.append({"role": "user", "content": user_message})
