@@ -67,11 +67,11 @@ export default function GoalCard({ goal, streak, isCompleted, onClick }: GoalCar
                 {goal.name}
               </h3>
             </div>
-            {streak.currentStreak > 0 && (
+            {currentStreakValue > 0 && (
               <div className="flex items-center gap-1 mt-1">
                 <Flame className="w-4 h-4 text-orange-500" />
                 <span className="text-sm text-orange-600 font-medium">
-                  {streak.currentStreak} day streak
+                  {currentStreakValue} day streak
                 </span>
               </div>
             )}
