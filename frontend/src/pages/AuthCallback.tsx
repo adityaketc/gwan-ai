@@ -36,8 +36,14 @@ export default function AuthCallback() {
         // Clear the URL hash
         window.history.replaceState(null, '', window.location.pathname);
 
-        // Navigate to home with user data
-        navigate('/', { state: { user: response.user }, replace: true });
+        // Navigate based on onboarding status
+        if (response.user.onboardingComplete) {
+          // Returning user - go straight to home
+          navigate('/', { state: { user: response.user }, replace: true });
+        } else {
+          // New user - go to onboarding
+          navigate('/onboarding', { state: { user: response.user }, replace: true });
+        }
       } catch (error) {
         console.error('Auth error:', error);
         navigate('/login');
