@@ -1,13 +1,15 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { Goal, GoalFrequency } from '../types';
+import { goalsAPI } from '../services/api';
 
 interface GoalState {
   goals: Goal[];
-  addGoal: (goal: Omit<Goal, 'id' | 'createdAt'>) => Goal;
-  updateGoal: (id: string, updates: Partial<Goal>) => void;
-  deleteGoal: (id: string) => void;
-  toggleGoalActive: (id: string) => void;
+  isLoading: boolean;
+  fetchGoals: () => Promise<void>;
+  addGoal: (goal: any) => Promise<Goal>;
+  updateGoal: (id: string, updates: any) => Promise<void>;
+  deleteGoal: (id: string) => Promise<void>;
+  toggleGoalActive: (id: string) => Promise<void>;
   getActiveGoals: () => Goal[];
   getGoalById: (id: string) => Goal | undefined;
   reset: () => void;
