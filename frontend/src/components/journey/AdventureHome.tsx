@@ -123,9 +123,12 @@ function GoalPath({
   goal: Goal; 
   isExpanded: boolean;
   onToggle: () => void;
-  streak?: number;
+  streak?: number | { currentStreak: number };
   onTaskClick?: (goalId: string, dayNumber: number) => void;
 }) {
+  // Normalize streak to always be a number
+  const streakValue = typeof streak === 'number' ? streak : (streak?.currentStreak || 0);
+  
   const days = useMemo(() => generateDaysFromGoal(goal), [goal]);
   const activeInfo = getActiveDayInfo(goal);
   
