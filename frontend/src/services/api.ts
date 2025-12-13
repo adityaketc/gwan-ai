@@ -54,6 +54,12 @@ export const authAPI = {
       method: 'PATCH',
     });
   },
+
+  restartOnboarding: async () => {
+    return apiCall('/api/auth/restart-onboarding', {
+      method: 'POST',
+    });
+  },
 };
 
 // Goals API
