@@ -253,7 +253,7 @@ You: "Perfect! I'll set up your exercise goal where you can log each workout. Le
 
 Current conversation: {len(conversation_history)} messages so far.
 
-{"Start with a warm, brief question." if len(conversation_history) == 0 else "Continue briefly - aim to wrap up and create their goal soon!"}
+{"Start with a warm, brief question." if len(conversation_history) == 0 else "Continue briefly - aim to wrap up and create their goal soon!"}"""
 
     # Build conversation messages
     messages = []
