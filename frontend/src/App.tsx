@@ -1,9 +1,12 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout';
 import { Onboarding, Home, Goals, Chat, Insights, Settings, Community } from './pages';
+import Login from './pages/Login';
+import AuthCallback from './pages/AuthCallback';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 import { useUserStore } from './stores/userStore';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function OnboardingRoute({ children }: { children: React.ReactNode }) {
   const user = useUserStore((state) => state.user);
 
   if (!user || !user.onboardingComplete) {
@@ -13,23 +16,28 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function App() {
-  const user = useUserStore((state) => state.user);
+function AppRouter() {
+  const location = useLocation();
+  
+  // Check URL fragment for session_id synchronously during render
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Onboarding - accessible when not logged in */}
-        <Route
-          path="/onboarding"
-          element={
-            user?.onboardingComplete ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Onboarding />
-            )
-          }
-        />
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={<Login />} />
+
+      {/* Onboarding */}
+      <Route
+        path="/onboarding"
+        element={
+          <ProtectedRoute>
+            <Onboarding />
+          </ProtectedRoute>
+        }
+      />
 
         {/* Main app routes - protected */}
         <Route
