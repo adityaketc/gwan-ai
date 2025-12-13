@@ -11,7 +11,15 @@ import { Card, Button } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
-import type { Goal, GwanState } from '../types';
+import type { Goal, GwanState, Streak } from '../types';
+
+// Helper to safely get streak values - prevents rendering objects directly
+function safeStreak(streak: Streak | null | undefined): Streak {
+  if (!streak || typeof streak !== 'object') {
+    return { goalId: '', currentStreak: 0, longestStreak: 0, lastCompletedDate: '' };
+  }
+  return streak;
+}
 
 export default function Home() {
   const navigate = useNavigate();
