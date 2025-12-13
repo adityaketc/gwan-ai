@@ -10,7 +10,8 @@ export default function Login() {
     // Check if already authenticated
     const checkAuth = async () => {
       try {
-        const response = await fetch('/api/auth/me', {
+        const backendUrl = import.meta.env.VITE_BACKEND_URL || window.location.origin;
+        const response = await fetch(`${backendUrl}/api/auth/me`, {
           credentials: 'include',
         });
         if (response.ok) {
