@@ -34,6 +34,13 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup_db_client():
     Database.connect_db()
+    # Initialize dummy cohorts
+    try:
+        from dummy_cohort_data import initialize_dummy_data
+        db = Database.get_db()
+        await initialize_dummy_data(db)
+    except Exception as e:
+        print(f"⚠️  Cohort initialization error: {e}")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
