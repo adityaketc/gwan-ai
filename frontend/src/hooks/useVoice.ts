@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { VoiceService, VoiceState } from '../services/voice/voiceService';
+import { VoiceService, type VoiceState } from '../services/voice/voiceService';
 
 interface UseVoiceOptions {
   language?: string;
