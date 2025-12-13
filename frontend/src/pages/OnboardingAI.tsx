@@ -61,11 +61,13 @@ export default function OnboardingAI() {
     if (!input.trim() || isLoading) return;
 
     const userMessage = input.trim();
-    setInput('');
     
-    // Add user message
+    // Add user message FIRST before clearing input
     const newMessages = [...messages, { role: 'user' as const, content: userMessage }];
     setMessages(newMessages);
+    
+    // Clear input AFTER adding to messages
+    setInput('');
     setIsLoading(true);
     setGwanState('thinking');
 
@@ -117,10 +119,15 @@ export default function OnboardingAI() {
   const handleSaveGoal = async (goalData: any) => {
     try {
       const getFrequency = () => {
-        switch (goalData.frequency) {
+        const freq = goalData.frequency?.toLowerCase();
+        switch (freq) {
           case '3x': return { type: 'weekly' as const, timesPerWeek: 3 };
           case '5x': return { type: 'weekly' as const, timesPerWeek: 5 };
           case 'weekly': return { type: 'weekly' as const, timesPerWeek: 1 };
+          case 'monthly': return { type: 'weekly' as const, timesPerWeek: 1 };
+          case 'per_activity':
+          case 'custom':
+            return { type: 'daily' as const };
           default: return { type: 'daily' as const };
         }
       };
@@ -135,10 +142,10 @@ export default function OnboardingAI() {
       await addGoal(goal);
       await completeOnboarding();
 
-      // Show success and navigate
+      // Show success animation and navigate
       setTimeout(() => {
         navigate('/', { replace: true });
-      }, 2000);
+      }, 3000);
     } catch (error) {
       console.error('Failed to save goal:', error);
     }
@@ -219,19 +226,50 @@ export default function OnboardingAI() {
 
         {isComplete && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center gap-4 py-8"
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="flex flex-col items-center gap-6 py-8"
           >
-            <Gwan state="excited" size="xl" />
-            <Card className="p-6 text-center max-w-md">
-              <h2 className="text-2xl font-semibold text-neutral-900 mb-2">
-                You're all set! 🎉
-              </h2>
-              <p className="text-neutral-600">
-                Your goal has been created. Let's get started on your journey!
-              </p>
-            </Card>
+            <motion.div
+              animate={{ 
+                scale: [1, 1.1, 1],
+                rotate: [0, 5, -5, 0]
+              }}
+              transition={{ 
+                duration: 0.6,
+                repeat: 2,
+                ease: "easeInOut"
+              }}
+            >
+              <Gwan state="excited" size="xl" />
+            </motion.div>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="p-8 text-center max-w-md bg-gradient-to-br from-primary-50 to-secondary-50 border-2 border-primary-200">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
+                  className="text-6xl mb-4"
+                >
+                  🎉
+                </motion.div>
+                <h2 className="text-3xl font-bold text-neutral-900 mb-3">
+                  You're all set!
+                </h2>
+                <p className="text-lg text-neutral-700 mb-2">
+                  Your goal has been created
+                </p>
+                <p className="text-sm text-neutral-500">
+                  Let's get started on your journey...
+                </p>
+              </Card>
+            </motion.div>
           </motion.div>
         )}
 
