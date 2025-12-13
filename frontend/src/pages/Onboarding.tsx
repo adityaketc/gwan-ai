@@ -18,7 +18,9 @@ const pageVariants = {
 
 export default function Onboarding() {
   const navigate = useNavigate();
+  const user = useUserStore((state) => state.user);
   const setUser = useUserStore((state) => state.setUser);
+  const completeOnboarding = useUserStore((state) => state.completeOnboarding);
   const addGoal = useGoalStore((state) => state.addGoal);
   const setUserProfile = useCommunityStore((state) => state.setUserProfile);
 
