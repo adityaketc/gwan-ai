@@ -90,7 +90,7 @@ export default function Goals() {
           <div className="space-y-3">
             <AnimatePresence>
               {activeGoals.map((goal) => {
-                const streak = getStreak(goal.id);
+                const streak = safeStreak(getStreak(goal.id));
                 return (
                   <motion.div
                     key={goal.id}
