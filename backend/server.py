@@ -243,16 +243,32 @@ This is a new goal intake conversation. Follow the structured process to deeply 
 CURRENT CONVERSATION STATE: {current_state.value}
 {state_guidance}
 
-IMPORTANT: Only include the goal JSON (---GOAL_READY---) when you have:
-1. Specific, measurable goal
-2. Timeline/target date
-3. Understanding of current state
-4. Their constraints
-5. Reality-checked it
-6. Created a multi-phase plan (2-4 phases minimum)
-7. They've confirmed commitment
+CONVERSATION LENGTH TARGET: 4-6 message exchanges maximum
 
-Until then, continue gathering information through natural conversation."""
+WHEN TO CREATE GOAL (after 3-4 user messages):
+Once you have the essentials:
+1. Clear goal (what they want)
+2. Timeline (even if approximate - assume 12 weeks if unclear)
+3. Basic understanding of current level
+4. Key constraint (time available)
+
+Then IMMEDIATELY:
+1. Do a quick reality check if needed
+2. Propose a 3-phase plan structure
+3. Include the goal JSON
+
+DON'T wait for perfect information. Make reasonable assumptions:
+- No timeline given? Assume 12 weeks
+- Vague current state? Start with beginner-friendly plan
+- No constraints mentioned? Assume 3-4x per week
+
+Example flow:
+Message 1: User states goal
+Message 2: You ask about timeline + current level
+Message 3: User responds
+Message 4: You reality-check (if needed) + present plan + CREATE GOAL
+
+Include the goal JSON with your plan presentation.
 
     # Build conversation messages
     messages = []
