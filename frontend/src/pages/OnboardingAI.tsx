@@ -75,37 +75,25 @@ export default function OnboardingAI() {
       const response = await onboardingAPI.chat(userMessage, newMessages, collectedData);
       const aiMessage = response.response;
 
-      // Check if goal is ready to save
-      if (aiMessage.includes('---GOAL_READY---')) {
-        const parts = aiMessage.split('---GOAL_READY---');
-        const displayMessage = parts[0].trim();
-        const jsonPart = parts[1].split('---END_GOAL---')[0].trim();
+      // Show the AI response
+      setMessages([...newMessages, { role: 'assistant', content: aiMessage }]);
 
-        console.log('Goal ready! JSON part:', jsonPart);
+      // Check if goal is ready to save (backend parses this for us)
+      if (response.goal_ready && response.goal_data) {
+        console.log('Goal ready! Data:', response.goal_data);
+        setGwanState('excited');
         
-        try {
-          const goalData = JSON.parse(jsonPart);
-          console.log('Parsed goal data:', goalData);
-          
-          // Show the completion message
-          setMessages([...newMessages, { role: 'assistant', content: displayMessage }]);
-          
-          // Save the goal
-          await handleSaveGoal(goalData.data);
-          setIsComplete(true);
-          setGwanState('excited');
-        } catch (error) {
-          console.error('Failed to parse goal data:', error);
-          console.error('JSON part was:', jsonPart);
-          setMessages([...newMessages, { 
-            role: 'assistant', 
-            content: displayMessage + "\n\nLet me help you finalize this goal!" 
-          }]);
-          setGwanState('playful');
-        }
+        // Small delay to show the message before completion
+        setTimeout(async () => {
+          try {
+            await handleSaveGoal(response.goal_data);
+            setIsComplete(true);
+          } catch (error) {
+            console.error('Failed to save goal:', error);
+          }
+        }, 500);
       } else {
         // Regular conversation
-        setMessages([...newMessages, { role: 'assistant', content: aiMessage }]);
         setGwanState('playful');
       }
     } catch (error) {
