@@ -8,16 +8,19 @@ interface StreakDisplayProps {
 }
 
 export default function StreakDisplay({ streak, compact = false }: StreakDisplayProps) {
-  const isPersonalBest = streak.currentStreak >= streak.longestStreak && streak.currentStreak > 0;
+  // Safely get streak values - prevent rendering objects
+  const currentStreakValue = typeof streak?.currentStreak === 'number' ? streak.currentStreak : 0;
+  const longestStreakValue = typeof streak?.longestStreak === 'number' ? streak.longestStreak : 0;
+  const isPersonalBest = currentStreakValue >= longestStreakValue && currentStreakValue > 0;
 
   if (compact) {
     return (
       <div className="flex items-center gap-1">
         <Flame className="w-4 h-4 text-orange-500" />
         <span className="text-sm font-medium text-orange-600">
-          {streak.currentStreak}
+          {currentStreakValue}
         </span>
-        {isPersonalBest && streak.currentStreak > 7 && (
+        {isPersonalBest && currentStreakValue > 7 && (
           <Trophy className="w-3 h-3 text-yellow-500" />
         )}
       </div>
