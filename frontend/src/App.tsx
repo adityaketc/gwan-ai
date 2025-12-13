@@ -39,14 +39,16 @@ function AppRouter() {
         }
       />
 
-        {/* Main app routes - protected */}
-        <Route
-          element={
-            <ProtectedRoute>
+      {/* Main app routes - protected */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <OnboardingRoute>
               <AppShell />
-            </ProtectedRoute>
-          }
-        >
+            </OnboardingRoute>
+          </ProtectedRoute>
+        }
+      >
           <Route path="/" element={<Home />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/insights" element={<Insights />} />
