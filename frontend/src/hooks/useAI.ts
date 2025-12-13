@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { GwanState } from '../types';
 import { chatAPI } from '../services/api';
 
@@ -7,23 +7,47 @@ interface AIContext {
   goals: Array<{ name: string; emoji: string; streak: number }>;
 }
 
-// Fallback responses for when API is unavailable
-const fallbackResponses = [
-  "I'm here for you! What's on your mind about your goals?",
-  "Tell me more - I'm listening! 🦊",
-  "That's interesting! How does that connect to what you're working on?",
-  "I hear you. What would help most right now?",
-  "Let's figure this out together. What's the first small step?",
-];
+// AI service status
+type AIStatus = 'checking' | 'ready' | 'not_configured' | 'error';
 
 export function useAI() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<AIStatus>('checking');
+
+  // Check AI service status on mount
+  useEffect(() => {
+    const checkAIStatus = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL || window.location.origin}/api/health/ai`, {
+          credentials: 'include'
+        });
+        const data = await response.json();
+        if (data.status === 'configured') {
+          setAiStatus('ready');
+        } else {
+          setAiStatus('not_configured');
+          console.warn('AI Service:', data.message);
+        }
+      } catch (err) {
+        console.error('Failed to check AI status:', err);
+        setAiStatus('error');
+      }
+    };
+    checkAIStatus();
+  }, []);
 
   const sendMessage = useCallback(
     async (message: string, context: AIContext, history: any[] = []): Promise<string> => {
       setIsLoading(true);
       setError(null);
+
+      // If AI is not configured, return helpful message
+      if (aiStatus === 'not_configured') {
+        setIsLoading(false);
+        setError('AI service not configured');
+        return "I'm having trouble connecting to my brain right now. The AI service needs to be configured. Please check that ANTHROPIC_API_KEY is set in the backend.";
+      }
 
       try {
         // Call backend chat API
@@ -32,55 +56,30 @@ export function useAI() {
         return response.response;
       } catch (err: any) {
         console.error('AI Error:', err);
-        setError(err.message || 'Failed to get response');
+        const errorMessage = err.message || 'Failed to get response';
+        setError(errorMessage);
         setIsLoading(false);
-        
-        // Return contextual fallback on error
-        return getSmartFallback(message, context);
+
+        // Return more helpful error message
+        if (errorMessage.includes('not configured')) {
+          return "Hmm, looks like my AI brain isn't set up yet. Please make sure the ANTHROPIC_API_KEY is configured in the backend.";
+        }
+        if (errorMessage.includes('timeout')) {
+          return "I'm taking too long to think! Let's try that again in a moment.";
+        }
+        if (errorMessage.includes('credit balance')) {
+          return "My AI credits need a top-up! Please add credits to the Anthropic account.";
+        }
+        return `Sorry, I ran into an issue: ${errorMessage}. Let's try again!`;
       }
     },
-    []
+    [aiStatus]
   );
 
   return {
     sendMessage,
     isLoading,
     error,
+    aiStatus,
   };
-}
-
-// Keep the smart fallback function for error cases
-function getSmartFallback(message: string, context: AIContext): string {
-  const lowerMessage = message.toLowerCase();
-
-  // Pattern matching for contextual responses
-  if (lowerMessage.includes('skip') || lowerMessage.includes('miss')) {
-    return `No judgment here, ${context.userName}. What got in the way? 🦊`;
-  }
-
-  if (lowerMessage.includes('streak') || lowerMessage.includes('days')) {
-    const bestStreak = Math.max(...Object.values(context.currentStreaks));
-    if (bestStreak > 0) {
-      return `Your best streak right now is ${bestStreak} days - that's real progress! Keep going! 🔥`;
-    }
-  }
-
-  if (lowerMessage.includes('help') || lowerMessage.includes('advice')) {
-    return "I've got you. What specific challenge are you facing? Let's break it down together.";
-  }
-
-  if (lowerMessage.includes('good') || lowerMessage.includes('great') || lowerMessage.includes('proud')) {
-    return `That's what I like to hear! ${context.userName}, you're building something real here. 🎉`;
-  }
-
-  if (lowerMessage.includes('tired') || lowerMessage.includes('hard') || lowerMessage.includes('difficult')) {
-    return "I hear you - it's tough sometimes. But you've shown up before and you can do it again. What's one small thing you could do today?";
-  }
-
-  // Default contextual response
-  if (context.activeGoals > 0) {
-    return `You've got ${context.activeGoals} goals in progress. Want to talk about any of them?`;
-  }
-
-  return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
 }
