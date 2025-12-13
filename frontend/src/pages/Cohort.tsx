@@ -85,6 +85,12 @@ export default function Cohort() {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
+          // Save user location for map
+          setUserLocation({
+            lat: position.coords.latitude,
+            lon: position.coords.longitude
+          });
+
           // Save location to backend
           await cohortAPI.updateLocation(
             position.coords.latitude,
