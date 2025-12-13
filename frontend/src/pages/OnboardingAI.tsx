@@ -61,29 +61,38 @@ export default function OnboardingAI() {
     if (!input.trim() || isLoading) return;
 
     const userMessage = input.trim();
+    console.log('📤 Sending user message:', userMessage);
     
-    // Add user message FIRST before clearing input
-    const newMessages = [...messages, { role: 'user' as const, content: userMessage }];
+    // Add user message to state
+    const userMessageObj = { role: 'user' as const, content: userMessage };
+    const newMessages = [...messages, userMessageObj];
+    
+    console.log('💬 Messages before API call:', newMessages);
     setMessages(newMessages);
     
-    // Clear input AFTER adding to messages
+    // Clear input and show loading
     setInput('');
     setIsLoading(true);
     setGwanState('thinking');
 
     try {
       const response = await onboardingAPI.chat(userMessage, newMessages, collectedData);
+      console.log('✅ API response:', response);
+      
       const aiMessage = response.response;
+      const aiMessageObj = { role: 'assistant' as const, content: aiMessage };
+      
+      // Add AI response to existing messages (including user message)
+      const updatedMessages = [...newMessages, aiMessageObj];
+      console.log('💬 Messages after API response:', updatedMessages);
+      
+      setMessages(updatedMessages);
 
-      // Show the AI response
-      setMessages([...newMessages, { role: 'assistant', content: aiMessage }]);
-
-      // Check if goal is ready to save (backend parses this for us)
+      // Check if goal is ready to save
       if (response.goal_ready && response.goal_data) {
-        console.log('Goal ready! Data:', response.goal_data);
+        console.log('🎯 Goal ready! Data:', response.goal_data);
         setGwanState('excited');
         
-        // Small delay to show the message before completion
         setTimeout(async () => {
           try {
             await handleSaveGoal(response.goal_data);
@@ -93,11 +102,10 @@ export default function OnboardingAI() {
           }
         }, 500);
       } else {
-        // Regular conversation
         setGwanState('playful');
       }
     } catch (error) {
-      console.error('Chat error:', error);
+      console.error('❌ Chat error:', error);
       setMessages([...newMessages, { 
         role: 'assistant', 
         content: "Hmm, I'm having trouble connecting right now. Could you try saying that again?" 
