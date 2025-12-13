@@ -159,11 +159,13 @@ function BuildingPlanScreen({ goalName }: { goalName: string }) {
 export default function OnboardingNew() {
   const navigate = useNavigate();
   const completeOnboarding = useUserStore((state) => state.completeOnboarding);
+  const user = useUserStore((state) => state.user);
   const addGoal = useGoalStore((state) => state.addGoal);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Pre-fill name from Google login
   const [step, setStep] = useState(1);
-  const [userName, setUserName] = useState('');
+  const [userName, setUserName] = useState(user?.name || '');
   const [eveningTime, setEveningTime] = useState<'early' | 'normal' | 'late'>('normal');
   const [goalInput, setGoalInput] = useState('');
   const [gwanState, setGwanState] = useState<GwanState>('playful');
