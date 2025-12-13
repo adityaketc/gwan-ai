@@ -35,5 +35,5 @@ echo ""
 
 echo "========================================"
 echo "   Preview URL:"
-echo "   https://gwanetalk.preview.emergentagent.com"
+echo "   https://habit-journey-29.preview.emergentagent.com"
 echo "========================================"
