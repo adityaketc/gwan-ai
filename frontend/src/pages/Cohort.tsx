@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Map, MessageSquare, Heart, Loader2, MapPin, TrendingUp } from 'lucide-react';
+import { Users, Map, MessageSquare, Heart, Loader2, MapPin, TrendingUp, Plus } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import LocationPrompt from '../components/cohort/LocationPrompt';
+import CreatePostModal from '../components/cohort/CreatePostModal';
+import CohortMap from '../components/cohort/CohortMap';
 import { cohortAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
 
