@@ -242,7 +242,7 @@ export default function Home() {
             setSelectedGoal(null);
           }}
           goal={selectedGoal}
-          streak={getStreak(selectedGoal.id)}
+          streak={safeStreak(getStreak(selectedGoal.id))}
           userId={user.id}
         />
       )}
