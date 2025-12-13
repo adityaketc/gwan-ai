@@ -37,6 +37,11 @@ export default function Home() {
 
   // Check if any goal has phases (journey mode)
   const hasJourneyGoals = useMemo(() => {
+    console.log('🔍 Checking for journey goals:', goals.map(g => ({
+      name: g.name,
+      hasPhases: !!g.phases,
+      phaseCount: g.phases?.length || 0
+    })));
     return goals.some(g => g.phases && g.phases.length > 0);
   }, [goals]);
 
