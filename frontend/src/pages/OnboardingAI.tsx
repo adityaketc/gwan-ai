@@ -179,16 +179,19 @@ export default function OnboardingAI() {
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
+        {console.log('🎨 Rendering messages:', messages)}
         <AnimatePresence>
-          {messages.map((message, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              {message.role === 'assistant' ? (
+          {messages.map((message, index) => {
+            console.log(`🎨 Message ${index}:`, message);
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                {message.role === 'assistant' ? (
                 <div className="flex gap-2 max-w-[80%]">
                   <div className="flex-shrink-0 mt-1">
                     <Gwan state="playful" size="xs" noAnimation />
