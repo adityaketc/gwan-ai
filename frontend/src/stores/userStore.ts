@@ -1,13 +1,14 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 import type { User, UserSettings } from '../types';
+import { authAPI } from '../services/api';
 
 interface UserState {
   user: User | null;
   isLoading: boolean;
-  setUser: (user: User) => void;
+  setUser: (user: User | null) => void;
   updateSettings: (settings: Partial<UserSettings>) => void;
-  completeOnboarding: () => void;
+  completeOnboarding: () => Promise<void>;
+  logout: () => Promise<void>;
   reset: () => void;
 }
 
