@@ -330,6 +330,41 @@ Milestone: Navigate Spain independently
 
 REMEMBER: After 3 user messages, you MUST output the goal JSON. No exceptions."""
 
+    # HARD CUTOFF: Force goal creation after 3 user messages
+    if user_message_count >= 3:
+        print(f"⚠️ HARD CUTOFF: Forcing goal creation after {user_message_count} messages")
+        
+        # Extract goal from conversation
+        goal_text = "Build a new habit"
+        for msg in conversation_history:
+            if msg.get("role") == "user":
+                content = msg.get("content", "")
+                if content and len(content) > 5:
+                    # Clean up the goal text
+                    goal_text = content.replace("I want to", "").replace("i want to", "").strip()
+                    if not goal_text or len(goal_text) < 5:
+                        goal_text = content
+                    break
+        
+        # Create forced goal with phase structure
+        from models_extended import create_simple_goal_structure
+        
+        forced_goal = create_simple_goal_structure(
+            goal_name=goal_text[:50],
+            description=f"Your goal: {goal_text}",
+            emoji="🎯",
+            frequency="daily",
+            user_id=current_user.get("user_id", ""),
+            estimated_weeks=12
+        )
+        
+        return {
+            "response": "Perfect! I've got everything I need. Your goal is all set! 🎉",
+            "goal_ready": True,
+            "goal_data": forced_goal,
+            "gwanState": "excited"
+        }
+    
     # Build conversation messages
     messages = []
     for msg in conversation_history[-15:]:
