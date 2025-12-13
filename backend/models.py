@@ -42,6 +42,13 @@ class Goal(BaseModel):
     backupPlan: Optional[str] = None
     isActive: bool = True
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    
+    # Phase-based journey structure
+    phases: Optional[List[dict]] = None
+    current_phase_index: Optional[int] = 0
+    current_week_index: Optional[int] = 0
+    overall_progress: Optional[float] = 0.0
+    estimated_weeks: Optional[int] = None
 
 class GoalCreate(BaseModel):
     name: str
@@ -49,6 +56,13 @@ class GoalCreate(BaseModel):
     emoji: str
     frequency: GoalFrequency
     backupPlan: Optional[str] = None
+    
+    # Phase-based journey structure
+    phases: Optional[List[dict]] = None
+    current_phase_index: Optional[int] = 0
+    current_week_index: Optional[int] = 0
+    overall_progress: Optional[float] = 0.0
+    estimated_weeks: Optional[int] = None
 
 class GoalUpdate(BaseModel):
     name: Optional[str] = None
