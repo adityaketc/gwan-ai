@@ -6,6 +6,7 @@ import asyncio
 from motor.motor_asyncio import AsyncIOMotorClient
 from datetime import datetime, timedelta, timezone
 import uuid
+import random
 
 MONGO_URL = "mongodb://localhost:27017/gwan_db"
 
@@ -77,4 +78,130 @@ async def seed_database():
     
     print("  Creating demo users...")
     await db.users.insert_many(users)
-    print(f"    ✓ Created {len(users)} users")\n    \n    # Create goals for each user\n    all_goals = []\n    goal_templates = [\n        {\"name\": \"Morning Workout\", \"emoji\": \"🏋️\", \"description\": \"30 minutes of exercise\", \"type\": \"daily\"},\n        {\"name\": \"Read Books\", \"emoji\": \"📚\", \"description\": \"Read for 20 minutes\", \"type\": \"daily\"},\n        {\"name\": \"Meditation\", \"emoji\": \"🧘\", \"description\": \"10 minutes mindfulness\", \"type\": \"daily\"},\n        {\"name\": \"Healthy Eating\", \"emoji\": \"🥗\", \"description\": \"Cook a healthy meal\", \"type\": \"daily\"},\n        {\"name\": \"Learn Spanish\", \"emoji\": \"🇪🇸\", \"description\": \"Practice for 15 minutes\", \"type\": \"daily\"},\n        {\"name\": \"Save Money\", \"emoji\": \"💰\", \"description\": \"Track expenses\", \"type\": \"daily\"},\n        {\"name\": \"Sleep Early\", \"emoji\": \"😴\", \"description\": \"In bed by 10 PM\", \"type\": \"daily\"},\n        {\"name\": \"Journaling\", \"emoji\": \"✍️\", \"description\": \"Write daily thoughts\", \"type\": \"daily\"},\n    ]\n    \n    print(\"  Creating goals...\")\n    for user in users:\n        # Each user gets 3-4 random goals\n        import random\n        user_goals = random.sample(goal_templates, k=random.randint(3, 4))\n        \n        for template in user_goals:\n            goal = {\n                \"goal_id\": f\"goal_{uuid.uuid4().hex[:12]}\",\n                \"user_id\": user[\"user_id\"],\n                \"name\": template[\"name\"],\n                \"description\": template[\"description\"],\n                \"emoji\": template[\"emoji\"],\n                \"frequency\": {\"type\": template[\"type\"]},\n                \"isActive\": True,\n                \"created_at\": datetime.now(timezone.utc) - timedelta(days=random.randint(7, 30))\n            }\n            all_goals.append(goal)\n    \n    await db.goals.insert_many(all_goals)\n    print(f\"    ✓ Created {len(all_goals)} goals\")\n    \n    # Create check-ins with streaks\n    all_checkins = []\n    print(\"  Creating check-ins...\")\n    \n    for goal in all_goals:\n        # Create various streak patterns\n        goal_age = (datetime.now(timezone.utc) - goal[\"created_at\"]).days\n        \n        # Random streak pattern\n        import random\n        streak_length = random.randint(3, min(14, goal_age))\n        \n        for i in range(streak_length):\n            checkin_date = datetime.now(timezone.utc) - timedelta(days=i)\n            checkin = {\n                \"checkin_id\": f\"checkin_{uuid.uuid4().hex[:12]}\",\n                \"goal_id\": goal[\"goal_id\"],\n                \"user_id\": goal[\"user_id\"],\n                \"date\": checkin_date.strftime(\"%Y-%m-%d\"),\n                \"completed\": True,\n                \"mood\": random.randint(3, 5),\n                \"note\": random.choice([\n                    \"Felt great today!\",\n                    \"Good progress\",\n                    \"Challenging but worth it\",\n                    \"Really proud of myself\",\n                    \"\",\n                    \"\"\n                ]),\n                \"created_at\": checkin_date\n            }\n            all_checkins.append(checkin)\n        \n        # Add some skipped days\n        if random.random() > 0.5 and goal_age > streak_length + 2:\n            skip_date = datetime.now(timezone.utc) - timedelta(days=streak_length + 1)\n            skip_checkin = {\n                \"checkin_id\": f\"checkin_{uuid.uuid4().hex[:12]}\",\n                \"goal_id\": goal[\"goal_id\"],\n                \"user_id\": goal[\"user_id\"],\n                \"date\": skip_date.strftime(\"%Y-%m-%d\"),\n                \"completed\": False,\n                \"skipReason\": random.choice([\"life_happened\", \"forgot\", \"rest_day\"]),\n                \"note\": \"Will get back on track tomorrow\",\n                \"created_at\": skip_date\n            }\n            all_checkins.append(skip_checkin)\n    \n    if all_checkins:\n        await db.checkins.insert_many(all_checkins)\n    print(f\"    ✓ Created {len(all_checkins)} check-ins\")\n    \n    # Create achievement posts\n    posts = []\n    print(\"  Creating posts...\")\n    \n    for i, goal in enumerate(random.sample(all_goals, min(10, len(all_goals)))):\n        post = {\n            \"post_id\": f\"post_{uuid.uuid4().hex[:12]}\",\n            \"user_id\": goal[\"user_id\"],\n            \"goal_id\": goal[\"goal_id\"],\n            \"goal_name\": goal[\"name\"],\n            \"goal_emoji\": goal[\"emoji\"],\n            \"content\": random.choice([\n                f\"Just hit a 7-day streak on {goal['name']}! 🎉\",\n                f\"Feeling amazing after keeping up with {goal['name']}\",\n                f\"Who knew {goal['name']} could be this rewarding?\",\n                f\"Day 10 of {goal['name']} and going strong! 💪\",\n                f\"Small wins add up! Proud of my {goal['name']} progress\"\n            ]),\n            \"cheers\": random.randint(2, 15),\n            \"cheeredBy\": [u[\"user_id\"] for u in random.sample(users, k=random.randint(1, len(users)))],\n            \"created_at\": datetime.now(timezone.utc) - timedelta(days=random.randint(0, 7))\n        }\n        posts.append(post)\n    \n    if posts:\n        await db.posts.insert_many(posts)\n    print(f\"    ✓ Created {len(posts)} posts\")\n    \n    print(\"\\n✅ Database seeding completed!\\n\")\n    print(\"📊 Summary:\")\n    print(f\"   - {len(users)} demo users\")\n    print(f\"   - {len(all_goals)} goals\")\n    print(f\"   - {len(all_checkins)} check-ins\")\n    print(f\"   - {len(posts)} community posts\")\n    print(\"\\n💡 Demo users:\")\n    for user in users:\n        print(f\"   - {user['name']} ({user['email']})\")\n    \n    client.close()\n\nif __name__ == \"__main__\":\n    asyncio.run(seed_database())\n"}
+    print(f"    Created {len(users)} users")
+    
+    # Create goals for each user
+    all_goals = []
+    goal_templates = [
+        {"name": "Morning Workout", "emoji": "🏋️", "description": "30 minutes of exercise", "type": "daily"},
+        {"name": "Read Books", "emoji": "📚", "description": "Read for 20 minutes", "type": "daily"},
+        {"name": "Meditation", "emoji": "🧘", "description": "10 minutes mindfulness", "type": "daily"},
+        {"name": "Healthy Eating", "emoji": "🥗", "description": "Cook a healthy meal", "type": "daily"},
+        {"name": "Learn Spanish", "emoji": "🇪🇸", "description": "Practice for 15 minutes", "type": "daily"},
+        {"name": "Save Money", "emoji": "💰", "description": "Track expenses", "type": "daily"},
+        {"name": "Sleep Early", "emoji": "😴", "description": "In bed by 10 PM", "type": "daily"},
+        {"name": "Journaling", "emoji": "✍️", "description": "Write daily thoughts", "type": "daily"},
+    ]
+    
+    print("  Creating goals...")
+    for user in users:
+        user_goals = random.sample(goal_templates, k=random.randint(3, 4))
+        
+        for template in user_goals:
+            goal = {
+                "goal_id": f"goal_{uuid.uuid4().hex[:12]}",
+                "user_id": user["user_id"],
+                "name": template["name"],
+                "description": template["description"],
+                "emoji": template["emoji"],
+                "frequency": {"type": template["type"]},
+                "isActive": True,
+                "created_at": datetime.now(timezone.utc) - timedelta(days=random.randint(7, 30))
+            }
+            all_goals.append(goal)
+    
+    await db.goals.insert_many(all_goals)
+    print(f"    Created {len(all_goals)} goals")
+    
+    # Create check-ins with streaks
+    all_checkins = []
+    print("  Creating check-ins...")
+    
+    for goal in all_goals:
+        goal_age = (datetime.now(timezone.utc) - goal["created_at"]).days
+        streak_length = random.randint(3, min(14, goal_age))
+        
+        for i in range(streak_length):
+            checkin_date = datetime.now(timezone.utc) - timedelta(days=i)
+            checkin = {
+                "checkin_id": f"checkin_{uuid.uuid4().hex[:12]}",
+                "goal_id": goal["goal_id"],
+                "user_id": goal["user_id"],
+                "date": checkin_date.strftime("%Y-%m-%d"),
+                "completed": True,
+                "mood": random.randint(3, 5),
+                "note": random.choice([
+                    "Felt great today!",
+                    "Good progress",
+                    "Challenging but worth it",
+                    "Really proud of myself",
+                    "",
+                    ""
+                ]),
+                "created_at": checkin_date
+            }
+            all_checkins.append(checkin)
+        
+        if random.random() > 0.5 and goal_age > streak_length + 2:
+            skip_date = datetime.now(timezone.utc) - timedelta(days=streak_length + 1)
+            skip_checkin = {
+                "checkin_id": f"checkin_{uuid.uuid4().hex[:12]}",
+                "goal_id": goal["goal_id"],
+                "user_id": goal["user_id"],
+                "date": skip_date.strftime("%Y-%m-%d"),
+                "completed": False,
+                "skipReason": random.choice(["life_happened", "forgot", "rest_day"]),
+                "note": "Will get back on track tomorrow",
+                "created_at": skip_date
+            }
+            all_checkins.append(skip_checkin)
+    
+    if all_checkins:
+        await db.checkins.insert_many(all_checkins)
+    print(f"    Created {len(all_checkins)} check-ins")
+    
+    # Create achievement posts
+    posts = []
+    print("  Creating posts...")
+    
+    for goal in random.sample(all_goals, min(10, len(all_goals))):
+        post = {
+            "post_id": f"post_{uuid.uuid4().hex[:12]}",
+            "user_id": goal["user_id"],
+            "goal_id": goal["goal_id"],
+            "goal_name": goal["name"],
+            "goal_emoji": goal["emoji"],
+            "content": random.choice([
+                f"Just hit a 7-day streak! Feeling amazing",
+                f"Feeling amazing after keeping up with my goal",
+                f"Who knew this could be this rewarding?",
+                f"Day 10 and going strong! Keep it up!",
+                f"Small wins add up! Proud of my progress"
+            ]),
+            "cheers": random.randint(2, 15),
+            "cheeredBy": [u["user_id"] for u in random.sample(users, k=random.randint(1, len(users)))],
+            "created_at": datetime.now(timezone.utc) - timedelta(days=random.randint(0, 7))
+        }
+        posts.append(post)
+    
+    if posts:
+        await db.posts.insert_many(posts)
+    print(f"    Created {len(posts)} posts")
+    
+    print("")
+    print("✅ Database seeding completed!")
+    print("")
+    print("📊 Summary:")
+    print(f"   - {len(users)} demo users")
+    print(f"   - {len(all_goals)} goals")
+    print(f"   - {len(all_checkins)} check-ins")
+    print(f"   - {len(posts)} community posts")
+    print("")
+    print("💡 Demo users:")
+    for user in users:
+        print(f"   - {user['name']} ({user['email']})")
+    
+    client.close()
+
+if __name__ == "__main__":
+    asyncio.run(seed_database())
