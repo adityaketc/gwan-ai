@@ -660,7 +660,7 @@ Respond as Gwan - warm, present, and fully focused on listening."""
             response = await client.post(
                 "https://api.anthropic.com/v1/messages",
                 headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-                json={"model": "claude-sonnet-4-20250514", "max_tokens": 200, "system": system_prompt, "messages": messages},
+                json={"model": "claude-sonnet-4-5", "max_tokens": 200, "system": system_prompt, "messages": messages},
                 timeout=30.0
             )
             if response.status_code != 200:
@@ -750,7 +750,7 @@ Respond as Gwan, keeping in mind their current progress and goals."""
                     "content-type": "application/json",
                 },
                 json={
-                    "model": "claude-sonnet-4-20250514",
+                    "model": "claude-sonnet-4-5",
                     "max_tokens": 300,
                     "system": system_prompt,
                     "messages": messages
