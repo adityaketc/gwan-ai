@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Lock, Play, Star, Trophy, Flame, ChevronDown, Sparkles, Target, Calendar } from 'lucide-react';
+import { Check, Lock, Play, Trophy, Flame, ChevronDown, Sparkles, Target } from 'lucide-react';
 import { Gwan } from '../mascot';
-import type { Goal, Phase, Week, Day } from '../../types';
+import type { Goal } from '../../types';
 
 interface AdventureHomeProps {
   goals: Goal[];
@@ -57,7 +57,7 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
   const days: DayNode[] = [];
   let dayCounter = 0;
   
-  goal.phases.forEach((phase, phaseIdx) => {
+  goal.phases.forEach((phase) => {
     if (!phase.weeks) return;
     
     phase.weeks.forEach((week, weekIdx) => {
@@ -132,9 +132,6 @@ function GoalPath({
   const completedCount = days.filter(d => d.status === 'completed').length;
   const progressPercent = Math.round((completedCount / days.length) * 100);
   
-  // Find current day index for auto-scroll
-  const currentDayIndex = days.findIndex(d => d.status === 'current');
-
   return (
     <div className="mb-6">
       {/* Goal Header - Collapsible */}
