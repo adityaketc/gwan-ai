@@ -167,6 +167,19 @@ export default function Cohort() {
     }
   };
 
+  const handleCreatePost = async (content: string, imageUrl?: string, postType?: string) => {
+    if (!cohort) return;
+
+    try {
+      const newPost = await cohortAPI.createPost(cohort.cohort_id, content, imageUrl, postType);
+      // Add new post to the top of the feed
+      setPosts([newPost, ...posts]);
+    } catch (error) {
+      console.error('Error creating post:', error);
+      throw error;
+    }
+  };
+
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
