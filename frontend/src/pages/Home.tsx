@@ -1,13 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Flame } from 'lucide-react';
+import { Flame, Map, List } from 'lucide-react';
 import { Header } from '../components/layout';
 import { Gwan, GwanSpeechWithAction } from '../components/mascot';
 import { GoalCard } from '../components/goals';
 import { DailyCheckin } from '../components/checkin';
 import { StreakCalendar } from '../components/insights';
-import { Card } from '../components/ui';
+import { JourneyPath, WeekView } from '../components/journey';
+import { Card, Button } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
@@ -31,6 +32,7 @@ export default function Home() {
 
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [showCheckin, setShowCheckin] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'journey'>('list');
 
   // Calculate completion status
   const goalsWithStatus = useMemo(() => {
