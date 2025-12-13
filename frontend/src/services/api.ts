@@ -141,3 +141,23 @@ export const chatAPI = {
     });
   },
 };
+
+// Venting API - empathetic listening mode
+export const ventAPI = {
+  sendMessage: async (message: string, history: any[] = []) => {
+    return apiCall('/api/vent/message', {
+      method: 'POST',
+      body: JSON.stringify({ message, history }),
+    });
+  },
+};
+
+// Onboarding AI API - conversational goal setting
+export const onboardingAPI = {
+  chat: async (message: string, history: any[] = [], collectedData: any = {}) => {
+    return apiCall('/api/onboarding/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, history, collected_data: collectedData }),
+    });
+  },
+};
