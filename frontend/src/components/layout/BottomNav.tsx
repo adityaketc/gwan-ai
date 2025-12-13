@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { Home, Map, Target } from 'lucide-react';
+import { Home, Users, Map } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 
 const navItems = [
   { to: '/', icon: Home, label: 'Home' },
+  { to: '/cohort', icon: Users, label: 'Cohort' },
   { to: '/community', icon: Map, label: 'Community' },
-  { to: '/goals', icon: Target, label: 'Goals' },
 ];
 
 export default function BottomNav() {
