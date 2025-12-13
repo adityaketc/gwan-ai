@@ -161,6 +161,31 @@ async def complete_onboarding(
     )
     return {"message": "Onboarding completed"}
 
+@app.post("/api/auth/restart-onboarding")
+async def restart_onboarding(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Reset user to start fresh with onboarding"""
+    user_id = current_user["user_id"]
+
+    # Reset onboarding flag
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$set": {"onboardingComplete": False}}
+    )
+
+    # Delete all user's goals
+    await db.goals.delete_many({"user_id": user_id})
+
+    # Delete all user's check-ins
+    await db.checkins.delete_many({"user_id": user_id})
+
+    # Delete all user's posts
+    await db.posts.delete_many({"user_id": user_id})
+
+    return {"message": "Ready to start fresh"}
+
 # ============================================
 # GOAL ROUTES
 # ============================================
