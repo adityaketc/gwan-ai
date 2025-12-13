@@ -162,7 +162,11 @@ export default function OnboardingNew() {
   const navigate = useNavigate();
   const completeOnboarding = useUserStore((state) => state.completeOnboarding);
   const user = useUserStore((state) => state.user);
+  const resetUser = useUserStore((state) => state.reset);
   const addGoal = useGoalStore((state) => state.addGoal);
+  const resetGoals = useGoalStore((state) => state.reset);
+  const resetCheckins = useCheckinStore((state) => state.reset);
+  const resetChat = useChatStore((state) => state.reset);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Pre-fill name from Google login
@@ -179,6 +183,8 @@ export default function OnboardingNew() {
   const [isComplete, setIsComplete] = useState(false);
   const [showBuildingScreen, setShowBuildingScreen] = useState(false);
   const [pendingGoalName, setPendingGoalName] = useState('');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
