@@ -1,4 +1,7 @@
 export { default as Onboarding } from './Onboarding';
+export { default as OnboardingChoice } from './OnboardingChoice';
+export { default as OnboardingQuick } from './OnboardingQuick';
+export { default as OnboardingAI } from './OnboardingAI';
 export { default as Home } from './Home';
 export { default as Goals } from './Goals';
 export { default as Chat } from './Chat';
