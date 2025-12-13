@@ -772,6 +772,7 @@ Current user context:
 
 Respond as Gwan, keeping in mind their current progress and goals."""
     
+    
     # Build conversation messages
     messages = []
     for msg in conversation_history[-10:]:  # Last 10 messages for context
