@@ -309,34 +309,65 @@ export default function Settings() {
       <Modal
         isOpen={showLogoutConfirm}
         onClose={() => setShowLogoutConfirm(false)}
-        title="Logout?"
+        title="How would you like to logout?"
         size="sm"
       >
         <div className="p-6">
           <Gwan state="playful" size="sm" className="mx-auto mb-4" />
-          <p className="text-center text-neutral-600 mb-2">
-            Are you sure you want to logout?
+          <p className="text-center text-neutral-600 mb-6">
+            Choose how you want to proceed
           </p>
-          <p className="text-center text-sm text-neutral-500 mb-6">
-            Your progress will be saved and waiting for you when you return!
-          </p>
-          <div className="flex gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => setShowLogoutConfirm(false)}
-              className="flex-1"
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button
+          
+          <div className="space-y-3">
+            {/* Just Logout */}
+            <button
               onClick={handleLogout}
-              className="flex-1"
               disabled={isLoading}
+              className="w-full p-4 rounded-xl border-2 border-neutral-200 hover:border-primary-300 hover:bg-primary-50 transition-all text-left"
             >
-              {isLoading ? 'Logging out...' : 'Logout'}
-            </Button>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                  <LogOut className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-neutral-900">Just Logout</p>
+                  <p className="text-sm text-neutral-600">
+                    Keep all your progress and data
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            {/* Logout & Clear Data */}
+            <button
+              onClick={async () => {
+                await handleStartFresh();
+                await handleLogout();
+              }}
+              disabled={isLoading}
+              className="w-full p-4 rounded-xl border-2 border-neutral-200 hover:border-red-300 hover:bg-red-50 transition-all text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                  <RefreshCw className="w-5 h-5 text-red-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-neutral-900">Logout & Clear Data</p>
+                  <p className="text-sm text-neutral-600">
+                    Remove all your goals and progress
+                  </p>
+                </div>
+              </div>
+            </button>
           </div>
+
+          <button
+            onClick={() => setShowLogoutConfirm(false)}
+            disabled={isLoading}
+            className="w-full mt-4 py-2 text-neutral-600 hover:text-neutral-900 text-sm"
+          >
+            Cancel
+          </button>
         </div>
       </Modal>
     </div>
