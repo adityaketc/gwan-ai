@@ -37,7 +37,7 @@ export default function Login() {
         <div className="flex flex-col items-center mb-8">
           <Gwan state="playful" size="xl" />
           <GwanSpeech
-            message="Hey there! I'm Gwan, your accountability buddy. Let's build some amazing habits together! 🦊"
+            message="Hey there! I'm Gwan, your accountability buddy. And trust me, I take that job seriously. 🦊"
             typing={false}
             className="mt-6"
           />
