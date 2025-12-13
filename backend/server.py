@@ -210,50 +210,49 @@ async def onboarding_chat(
     if not api_key:
         raise HTTPException(status_code=500, detail="AI service not configured")
 
-    # Build specialized onboarding system prompt
-    system_prompt = f"""You are Gwan, helping {current_user.get('name', 'a new user')} set up their first goal. You're warm, efficient, and help people get started quickly.
+    # Import Gwan intelligence
+    from gwan_intelligence import (
+        get_gwan_system_prompt, 
+        get_state_guidance, 
+        detect_conversation_state,
+        extract_goal_data_from_conversation
+    )
+    
+    # Build user context
+    user_context = f"""
+CURRENT USER: {current_user.get('name', 'New user')}
+CONVERSATION LENGTH: {len(conversation_history)} messages
 
-YOUR MISSION:
-Create a personalized goal in 2-3 message exchanges maximum. You need:
-1. What they want to achieve (their goal)
-2. Make it specific if vague (e.g., "get fit" -> "exercise regularly")
-3. How they want to track it (customize based on their goal - daily, weekly, monthly, per activity, etc.)
+This is a new goal intake conversation. Follow the structured process to deeply understand their goal before creating a plan."""
 
-CONVERSATION RULES:
-- Keep it SHORT - aim to finish in 2-3 exchanges total
-- Don't over-complicate - if they say "I want to exercise more", that's enough!
-- Don't force rigid schedules like "3x/week" unless they specifically want that
-- Ask only what's truly necessary
-- Be encouraging and quick
+    # Detect conversation state
+    collected_data = extract_goal_data_from_conversation(conversation_history)
+    current_state = detect_conversation_state(conversation_history, collected_data)
+    
+    # Get base system prompt
+    base_prompt = get_gwan_system_prompt()
+    
+    # Add state-specific guidance
+    state_guidance = get_state_guidance(current_state, collected_data)
+    
+    # Combine into final system prompt
+    system_prompt = f"""{base_prompt}
 
-TRACKING FREQUENCY OPTIONS (choose what fits their goal):
-- "daily" - for daily habits
-- "weekly" - for weekly reviews
-- "monthly" - for monthly goals
-- "per_activity" - for counting activities (workouts, chapters read, etc.)
-- "custom" - let them define their own tracking
+{user_context}
 
-WHEN TO END THE CHAT:
-After 2-3 messages, if you have a clear goal from them, IMMEDIATELY create it. Don't overthink it!
+CURRENT CONVERSATION STATE: {current_state.value}
+{state_guidance}
 
-At the END of your message, add this JSON block:
----GOAL_READY---
-{{"action": "save_goal", "data": {{"name": "Goal name", "description": "Brief description", "emoji": "relevant emoji", "frequency": "daily|weekly|monthly|per_activity|custom"}}}}
----END_GOAL---
+IMPORTANT: Only include the goal JSON (---GOAL_READY---) when you have:
+1. Specific, measurable goal
+2. Timeline/target date
+3. Understanding of current state
+4. Their constraints
+5. Reality-checked it
+6. Created a multi-phase plan (2-4 phases minimum)
+7. They've confirmed commitment
 
-EXAMPLES:
-User: "I want to exercise more"
-You: "Love it! How about we set up an exercise goal? Should we track it daily, weekly, or count each workout?"
-User: "Count each workout"
-You: "Perfect! I'll set up your exercise goal where you can log each workout. Let's do this! 💪
-
----GOAL_READY---
-{{"action": "save_goal", "data": {{"name": "Exercise regularly", "description": "Track each workout session to build a consistent fitness habit", "emoji": "💪", "frequency": "per_activity"}}}}
----END_GOAL---"
-
-Current conversation: {len(conversation_history)} messages so far.
-
-{"Start with a warm, brief question." if len(conversation_history) == 0 else "Continue briefly - aim to wrap up and create their goal soon!"}"""
+Until then, continue gathering information through natural conversation."""
 
     # Build conversation messages
     messages = []
