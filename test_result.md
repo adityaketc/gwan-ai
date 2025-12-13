@@ -77,3 +77,5 @@ test_plan:
 agent_communication:
   - agent: "testing"
     message: "Starting AI chat functionality testing as requested. Will test: 1) Access to AI onboarding, 2) Chat interface loading, 3) Message interaction with real AI responses, 4) Conversation flow. Production URL: https://gwanetalk.preview.emergentagent.com"
+  - agent: "testing"
+    message: "TESTING COMPLETED: AI chat functionality is mostly working. ✅ UI components load correctly, ✅ Navigation works, ✅ Message sending works, ✅ Conversation flow maintained. ❌ CRITICAL ISSUE: Anthropic API key has insufficient credits preventing real AI responses. The app falls back to error handling but users won't get AI responses until credits are added to the Anthropic account."
