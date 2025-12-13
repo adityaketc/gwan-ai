@@ -44,12 +44,23 @@ export default function Settings() {
     }
   };
 
-  const handleReset = () => {
+  const handleLogout = async () => {
+    setIsLoading(true);
+    try {
+      // Call logout API
+      await authAPI.logout();
+    } catch (error) {
+      console.error('Logout API error:', error);
+    }
+    // Reset all local stores
     resetUser();
     resetGoals();
     resetCheckins();
     resetChat();
-    window.location.href = '/';
+    // Clear any stored tokens
+    localStorage.removeItem('auth_token');
+    // Redirect to login
+    window.location.href = '/login';
   };
 
   const toneOptions = [
