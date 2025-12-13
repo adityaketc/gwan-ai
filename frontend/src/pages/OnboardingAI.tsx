@@ -205,8 +205,9 @@ export default function OnboardingAI() {
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 </Card>
               )}
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
 
         {isLoading && (
