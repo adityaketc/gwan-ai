@@ -190,6 +190,38 @@ export default function Community() {
         </div>
       )}
 
+      {/* Filter Toggle */}
+      <div className="absolute top-20 left-4 right-4 z-30">
+        <motion.div
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="flex gap-2 bg-white rounded-full p-1 shadow-lg max-w-xs"
+        >
+          <button
+            onClick={() => setShowCohortOnly(false)}
+            className={`flex-1 py-2 px-4 rounded-full font-medium text-sm transition-colors ${
+              !showCohortOnly
+                ? 'bg-primary-500 text-white'
+                : 'text-neutral-600 hover:bg-neutral-100'
+            }`}
+          >
+            <Globe className="w-4 h-4 inline mr-1" />
+            All Users
+          </button>
+          <button
+            onClick={() => setShowCohortOnly(true)}
+            className={`flex-1 py-2 px-4 rounded-full font-medium text-sm transition-colors ${
+              showCohortOnly
+                ? 'bg-primary-500 text-white'
+                : 'text-neutral-600 hover:bg-neutral-100'
+            }`}
+          >
+            <Users className="w-4 h-4 inline mr-1" />
+            My Cohort
+          </button>
+        </motion.div>
+      </div>
+
       {/* Control buttons */}
       <div className="absolute bottom-24 right-4 z-30 flex flex-col gap-2">
         {/* Center on user */}
