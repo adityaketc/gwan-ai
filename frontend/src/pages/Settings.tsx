@@ -241,29 +241,29 @@ export default function Settings() {
           </Card>
         </section>
 
-        {/* Danger Zone */}
+        {/* Logout */}
         <section>
-          <h2 className="text-sm font-medium text-red-500 uppercase tracking-wide mb-3">
-            Danger Zone
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            Account
           </h2>
-          <Card className="p-4 border border-red-100">
+          <Card className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Trash2 className="w-5 h-5 text-red-400" />
+                <LogOut className="w-5 h-5 text-neutral-400" />
                 <div>
-                  <p className="font-medium text-neutral-800">Reset Everything</p>
+                  <p className="font-medium text-neutral-800">Logout</p>
                   <p className="text-sm text-neutral-500">
-                    Delete all data and start fresh
+                    Sign out of your account
                   </p>
                 </div>
               </div>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setShowResetConfirm(true)}
-                className="border-red-300 text-red-600 hover:bg-red-50"
+                onClick={() => setShowLogoutConfirm(true)}
+                className="border-neutral-300 text-neutral-600 hover:bg-neutral-50"
               >
-                Reset
+                Logout
               </Button>
             </div>
           </Card>
