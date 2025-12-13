@@ -11,6 +11,9 @@ interface GoalCardProps {
 }
 
 export default function GoalCard({ goal, streak, isCompleted, onClick }: GoalCardProps) {
+  // Safely get streak value - prevent rendering object directly
+  const currentStreakValue = typeof streak?.currentStreak === 'number' ? streak.currentStreak : 0;
+  
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
