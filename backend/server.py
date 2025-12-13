@@ -576,6 +576,25 @@ Respond as Gwan, keeping in mind their current progress and goals."""
 async def health_check():
     return {"status": "healthy", "message": "Gwan API is running"}
 
+@app.get("/api/health/ai")
+async def ai_health_check():
+    """Check if AI service is properly configured"""
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        return {
+            "status": "not_configured",
+            "message": "ANTHROPIC_API_KEY environment variable is not set"
+        }
+    if len(api_key) < 20:
+        return {
+            "status": "invalid",
+            "message": "ANTHROPIC_API_KEY appears to be invalid (too short)"
+        }
+    return {
+        "status": "configured",
+        "message": "AI service is ready"
+    }
+
 @app.get("/api")
 async def root():
     return {"message": "Gwan API - Your AI accountability partner"}
