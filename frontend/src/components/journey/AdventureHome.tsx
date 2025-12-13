@@ -38,8 +38,8 @@ function getActiveDayInfo(goal: Goal) {
 
 // Generate display days from goal phases
 function generateDaysFromGoal(goal: Goal): DayNode[] {
-  if (!goal.phases || goal.phases.length === 0) {
-    // Fallback: generate mock days
+  if (!goal.phases || !Array.isArray(goal.phases) || goal.phases.length === 0) {
+    // Fallback: generate mock days based on goal description
     return Array.from({ length: 21 }, (_, i) => ({
       day: i + 1,
       date: new Date(Date.now() + i * 86400000).toLocaleDateString('en-US', { 
@@ -47,8 +47,8 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
         month: 'short', 
         day: 'numeric' 
       }),
-      task: 'Complete your daily task',
-      status: i < 3 ? 'completed' : i === 3 ? 'current' : 'locked',
+      task: goal.description || 'Complete your daily task',
+      status: (i < 3 ? 'completed' : i === 3 ? 'current' : 'locked') as 'completed' | 'current' | 'locked',
       isWeekStart: i % 7 === 0,
       weekTheme: i === 0 ? 'Week 1: Getting Started' : i === 7 ? 'Week 2: Building Momentum' : i === 14 ? 'Week 3: Pushing Further' : undefined,
     }));
@@ -58,12 +58,16 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
   let dayCounter = 0;
   
   goal.phases.forEach((phase) => {
-    if (!phase.weeks) return;
+    // Safety check: ensure phase.weeks is an array
+    const weeks = Array.isArray(phase.weeks) ? phase.weeks : [];
+    if (weeks.length === 0) return;
     
-    phase.weeks.forEach((week, weekIdx) => {
-      if (!week.days) return;
+    weeks.forEach((week, weekIdx) => {
+      // Safety check: ensure week.days is an array
+      const weekDays = Array.isArray(week.days) ? week.days : [];
+      if (weekDays.length === 0) return;
       
-      week.days.forEach((day, dayIdx) => {
+      weekDays.forEach((day, dayIdx) => {
         const isWeekStart = dayIdx === 0;
         days.push({
           day: dayCounter + 1,
