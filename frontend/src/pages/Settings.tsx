@@ -185,6 +185,34 @@ export default function Settings() {
           </Card>
         </section>
 
+        {/* Start Fresh */}
+        <section>
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            Goals
+          </h2>
+          <Card className="p-4 border border-primary-100">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <RefreshCw className="w-5 h-5 text-primary-400" />
+                <div>
+                  <p className="font-medium text-neutral-800">Start Fresh</p>
+                  <p className="text-sm text-neutral-500">
+                    Re-do onboarding with new goals
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowStartFreshConfirm(true)}
+                className="border-primary-300 text-primary-600 hover:bg-primary-50"
+              >
+                Start Over
+              </Button>
+            </div>
+          </Card>
+        </section>
+
         {/* About */}
         <section>
           <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
@@ -193,7 +221,7 @@ export default function Settings() {
           <Card className="p-4">
             <div className="flex items-center gap-3 mb-3">
               <Info className="w-5 h-5 text-neutral-400" />
-              <p className="font-medium text-neutral-800">Resolv</p>
+              <p className="font-medium text-neutral-800">Gwan</p>
             </div>
             <p className="text-sm text-neutral-500">
               Your AI accountability partner for building lasting habits.
