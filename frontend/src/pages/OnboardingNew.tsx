@@ -382,10 +382,12 @@ export default function OnboardingNew() {
       {/* Header - Only show for steps 1-3 */}
       {step < 4 && (
         <header className="flex items-center px-4 py-4">
-          {step > 1 && (
+          {step > 1 ? (
             <button onClick={handleBack} className="p-2 rounded-full hover:bg-neutral-100 transition-colors">
               <ArrowLeft className="w-5 h-5 text-neutral-600" />
             </button>
+          ) : (
+            <div className="w-9" />
           )}
           <div className="flex-1 flex justify-center gap-1.5 px-4">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -397,6 +399,13 @@ export default function OnboardingNew() {
               />
             ))}
           </div>
+          <button 
+            onClick={() => setShowLogoutModal(true)}
+            className="p-2 rounded-full hover:bg-neutral-100 transition-colors"
+            title="Logout"
+          >
+            <LogOut className="w-5 h-5 text-neutral-600" />
+          </button>
         </header>
       )}
 
