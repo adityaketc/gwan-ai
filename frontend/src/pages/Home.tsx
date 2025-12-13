@@ -219,12 +219,13 @@ export default function Home() {
         />
       )}
 
-      {/* Floating Chat Button - Gwan mini face */}
+      {/* Floating Vent Button - Gwan with microphone */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => navigate('/chat')}
+        onClick={() => navigate('/vent')}
         className="fixed bottom-24 right-5 w-16 h-16 z-30"
+        data-testid="floating-vent-btn"
       >
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-xl">
           {/* Main face circle */}
@@ -245,11 +246,11 @@ export default function Home() {
           <ellipse cx="32" cy="42" rx="3" ry="2" fill="#1F1F1F" />
           {/* Mouth smile */}
           <path d="M28 46 Q32 50 36 46" stroke="#1F1F1F" strokeWidth="2" strokeLinecap="round" fill="none" />
-          {/* Chat bubble indicator */}
+          {/* Microphone indicator */}
           <circle cx="52" cy="16" r="10" fill="white" stroke="#F97316" strokeWidth="2" />
-          <circle cx="48" cy="16" r="1.5" fill="#F97316" />
-          <circle cx="52" cy="16" r="1.5" fill="#F97316" />
-          <circle cx="56" cy="16" r="1.5" fill="#F97316" />
+          <rect x="49" y="11" width="6" height="8" rx="3" fill="#F97316" />
+          <path d="M47 17 Q47 22 52 22 Q57 22 57 17" stroke="#F97316" strokeWidth="1.5" fill="none" />
+          <line x1="52" y1="22" x2="52" y2="24" stroke="#F97316" strokeWidth="1.5" />
         </svg>
       </motion.button>
     </div>
