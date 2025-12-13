@@ -46,23 +46,23 @@ export default function StreakDisplay({ streak, compact = false }: StreakDisplay
         >
           <Flame className="w-8 h-8 text-orange-500" />
         </motion.div>
-        {isPersonalBest && streak.currentStreak > 7 && (
+        {isPersonalBest && currentStreakValue > 7 && (
           <Trophy className="w-4 h-4 text-yellow-500 absolute -top-1 -right-1" />
         )}
       </div>
       <div>
         <div className="flex items-baseline gap-1">
           <span className="text-2xl font-bold font-mono text-orange-600">
-            {streak.currentStreak}
+            {currentStreakValue}
           </span>
           <span className="text-sm text-orange-500">day streak</span>
         </div>
-        {streak.longestStreak > streak.currentStreak && (
+        {longestStreakValue > currentStreakValue && (
           <p className="text-xs text-neutral-500">
-            Best: {streak.longestStreak} days
+            Best: {longestStreakValue} days
           </p>
         )}
-        {isPersonalBest && streak.currentStreak > 7 && (
+        {isPersonalBest && currentStreakValue > 7 && (
           <p className="text-xs text-yellow-600 font-medium">
             Personal best! 🎉
           </p>
