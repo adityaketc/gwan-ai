@@ -34,6 +34,9 @@ export default function Home() {
 
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [showCheckin, setShowCheckin] = useState(false);
+  const [showCoachmark, setShowCoachmark] = useState(false);
+  const hasScrolled = useRef(false);
+  const coachmarkShown = useRef(false);
 
   // Fetch goals on mount
   useEffect(() => {
