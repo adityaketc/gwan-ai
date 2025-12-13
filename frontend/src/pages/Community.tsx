@@ -25,6 +25,7 @@ export default function Community() {
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showLocationPrompt, setShowLocationPrompt] = useState(false);
+  const [showCohortOnly, setShowCohortOnly] = useState(false);
 
   // Request location permission
   const requestLocation = useCallback(() => {
