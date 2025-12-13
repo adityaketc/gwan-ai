@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout';
-import { OnboardingChoice, OnboardingQuick, OnboardingAI, Home, Goals, Chat, Vent, Insights, Settings, Community } from './pages';
+import { Home, Goals, Chat, Vent, Insights, Settings, Community } from './pages';
+import OnboardingNew from './pages/OnboardingNew';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -29,28 +30,12 @@ function AppRouter() {
       {/* Public routes */}
       <Route path="/login" element={<Login />} />
 
-      {/* Onboarding Routes */}
+      {/* Onboarding Route */}
       <Route
         path="/onboarding"
         element={
           <ProtectedRoute>
-            <OnboardingChoice />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/onboarding/quick"
-        element={
-          <ProtectedRoute>
-            <OnboardingQuick />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/onboarding/ai"
-        element={
-          <ProtectedRoute>
-            <OnboardingAI />
+            <OnboardingNew />
           </ProtectedRoute>
         }
       />
