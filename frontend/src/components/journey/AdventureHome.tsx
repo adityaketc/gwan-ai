@@ -176,7 +176,7 @@ function GoalPath({
               `}>
                 <Flame className={`w-4 h-4 ${isExpanded ? 'text-yellow-300' : 'text-orange-500'}`} />
                 <span className={`text-sm font-bold ${isExpanded ? 'text-white' : 'text-orange-600'}`}>
-                  {streak}
+                  {streakValue}
                 </span>
               </div>
               
