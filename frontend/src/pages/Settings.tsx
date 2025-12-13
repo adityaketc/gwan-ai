@@ -259,6 +259,41 @@ export default function Settings() {
         </section>
       </div>
 
+      {/* Start Fresh Confirmation Modal */}
+      <Modal
+        isOpen={showStartFreshConfirm}
+        onClose={() => setShowStartFreshConfirm(false)}
+        title="Start Fresh?"
+        size="sm"
+      >
+        <div className="p-6">
+          <Gwan state="excited" size="sm" className="mx-auto mb-4" />
+          <p className="text-center text-neutral-600 mb-2">
+            This will clear your current goals and take you through onboarding again.
+          </p>
+          <p className="text-center text-sm text-neutral-500 mb-6">
+            Perfect for setting new goals or changing direction!
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => setShowStartFreshConfirm(false)}
+              className="flex-1"
+              disabled={isLoading}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleStartFresh}
+              className="flex-1"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Starting...' : "Let's Go!"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
       {/* Reset Confirmation Modal */}
       <Modal
         isOpen={showResetConfirm}
