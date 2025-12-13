@@ -81,11 +81,14 @@ export default function OnboardingAI() {
         const displayMessage = parts[0].trim();
         const jsonPart = parts[1].split('---END_GOAL---')[0].trim();
 
-        // Show the message without the JSON
-        setMessages([...newMessages, { role: 'assistant', content: displayMessage }]);
+        console.log('Goal ready! JSON part:', jsonPart);
         
         try {
           const goalData = JSON.parse(jsonPart);
+          console.log('Parsed goal data:', goalData);
+          
+          // Show the completion message
+          setMessages([...newMessages, { role: 'assistant', content: displayMessage }]);
           
           // Save the goal
           await handleSaveGoal(goalData.data);
@@ -93,6 +96,7 @@ export default function OnboardingAI() {
           setGwanState('excited');
         } catch (error) {
           console.error('Failed to parse goal data:', error);
+          console.error('JSON part was:', jsonPart);
           setMessages([...newMessages, { 
             role: 'assistant', 
             content: displayMessage + "\n\nLet me help you finalize this goal!" 
