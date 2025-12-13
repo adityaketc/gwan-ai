@@ -187,6 +187,133 @@ async def restart_onboarding(
     return {"message": "Ready to start fresh"}
 
 # ============================================
+# AI ONBOARDING
+# ============================================
+
+@app.post("/api/onboarding/chat")
+async def onboarding_chat(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """AI-powered onboarding conversation to help users set meaningful goals"""
+    body = await request.json()
+    user_message = body.get("message", "")
+    conversation_history = body.get("history", [])
+    collected_data = body.get("collected_data", {})
+
+    if not user_message:
+        raise HTTPException(status_code=400, detail="Message is required")
+
+    # Get Anthropic API key
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+
+    # Build specialized onboarding system prompt
+    system_prompt = f"""You are Gwan, helping {current_user.get('name', 'a new user')} set up their accountability journey. You're warm, curious, and genuinely interested in helping them succeed.
+
+YOUR MISSION:
+Help the user define a clear, achievable goal through natural conversation. You need to discover:
+1. What they want to achieve (the goal)
+2. Make it specific and measurable
+3. Set a realistic timeframe (MAXIMUM 3 months - this is crucial for focus)
+4. Break it into weekly milestones
+5. Determine check-in frequency (daily, 3x/week, 5x/week)
+
+CONVERSATION RULES:
+- Ask ONE question at a time - keep it natural
+- Be encouraging but realistic about what's achievable
+- If their goal is vague, help them make it specific (e.g., "get fit" -> "exercise 3x/week for 30 mins")
+- If timeframe is longer than 3 months, gently redirect: "3 months is actually a sweet spot for building real habits. What could you achieve in that time?"
+- Use their language and reflect it back
+- Be conversational, not robotic
+
+WHEN YOU HAVE ENOUGH INFO:
+Once you've gathered all the necessary information (goal name, description, timeframe in weeks, frequency), include a special marker in your response.
+
+At the END of your message when ready to save, add this JSON block (the frontend will detect it):
+---GOAL_READY---
+{{"action": "save_goal", "data": {{"name": "Goal name", "description": "Detailed description", "emoji": "relevant emoji", "timeframe_weeks": 12, "frequency": "daily|3x|5x|weekly", "milestones": ["Week 1-2: ...", "Week 3-4: ...", ...]}}}}
+---END_GOAL---
+
+IMPORTANT: Only add the JSON block when you have ALL the information. Keep chatting naturally until then.
+
+Current collected info so far: {collected_data if collected_data else "Nothing yet - this is the start"}
+
+Start with a warm, curious question if this is the beginning. If conversation is ongoing, continue naturally from where you left off."""
+
+    # Build conversation messages
+    messages = []
+    for msg in conversation_history[-15:]:
+        messages.append({
+            "role": msg.get("role", "user"),
+            "content": msg.get("content", "")
+        })
+
+    # Add current message
+    messages.append({
+        "role": "user",
+        "content": user_message
+    })
+
+    # Call Anthropic API
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={
+                    "x-api-key": api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                json={
+                    "model": "claude-sonnet-4-20250514",
+                    "max_tokens": 500,
+                    "system": system_prompt,
+                    "messages": messages
+                },
+                timeout=30.0
+            )
+
+            if response.status_code != 200:
+                error_detail = response.json().get("error", {}).get("message", "AI request failed")
+                raise HTTPException(status_code=response.status_code, detail=error_detail)
+
+            result = response.json()
+            ai_response = result.get("content", [{}])[0].get("text", "")
+
+            # Check if goal is ready to save
+            goal_data = None
+            clean_response = ai_response
+
+            if "---GOAL_READY---" in ai_response:
+                import json
+                import re
+                # Extract JSON block
+                match = re.search(r'---GOAL_READY---\s*(\{.*?\})\s*---END_GOAL---', ai_response, re.DOTALL)
+                if match:
+                    try:
+                        goal_data = json.loads(match.group(1))
+                        # Remove the JSON block from the response shown to user
+                        clean_response = ai_response[:ai_response.find("---GOAL_READY---")].strip()
+                    except json.JSONDecodeError:
+                        pass
+
+            return {
+                "response": clean_response,
+                "goal_ready": goal_data is not None,
+                "goal_data": goal_data.get("data") if goal_data else None,
+                "gwanState": "excited" if goal_data else "thinking"
+            }
+
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="AI service timeout")
+    except Exception as e:
+        print(f"AI Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
+
+# ============================================
 # GOAL ROUTES
 # ============================================
 
