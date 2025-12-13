@@ -1,21 +1,7 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sun, Sunset, Moon } from 'lucide-react';
-import { Gwan, GwanSpeech } from '../components/mascot';
-import { Button, Input, Card } from '../components/ui';
-import { AvatarSelector } from '../components/community';
-import { useUserStore, createUser } from '../stores/userStore';
-import { useGoalStore, createGoalData, goalTemplates } from '../stores/goalStore';
-import { useCommunityStore } from '../stores/communityStore';
-import type { GwanState, AnimalAvatar } from '../types';
 
-const pageVariants = {
-  initial: { opacity: 0, x: 50 },
-  animate: { opacity: 1, x: 0 },
-  exit: { opacity: 0, x: -50 },
-};
-
+// Redirect component - actual onboarding is at /onboarding/choice
 export default function Onboarding() {
   const navigate = useNavigate();
   const user = useUserStore((state) => state.user);
