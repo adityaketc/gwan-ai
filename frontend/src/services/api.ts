@@ -1,0 +1,127 @@
+/**
+ * API Service Layer
+ * Handles all backend API calls
+ */
+
+const API_URL = import.meta.env.VITE_BACKEND_URL || window.location.origin;
+
+// Helper function for API calls
+async function apiCall<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${API_URL}${endpoint}`;
+  
+  const defaultOptions: RequestInit = {
+    credentials: 'include', // Include cookies
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  };
+
+  const response = await fetch(url, { ...defaultOptions, ...options });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+    throw new Error(error.detail || `API Error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Authentication API
+export const authAPI = {
+  createSession: async (sessionId: string) => {
+    return apiCall('/api/auth/session', {
+      method: 'POST',
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+  },
+
+  getMe: async () => {
+    return apiCall('/api/auth/me');
+  },
+
+  logout: async () => {
+    return apiCall('/api/auth/logout', {
+      method: 'POST',
+    });
+  },
+
+  completeOnboarding: async () => {
+    return apiCall('/api/auth/onboarding', {
+      method: 'PATCH',
+    });
+  },
+};
+
+// Goals API
+export const goalsAPI = {
+  getAll: async () => {
+    return apiCall('/api/goals');
+  },
+
+  getOne: async (goalId: string) => {
+    return apiCall(`/api/goals/${goalId}`);
+  },
+
+  create: async (goalData: any) => {
+    return apiCall('/api/goals', {
+      method: 'POST',
+      body: JSON.stringify(goalData),
+    });
+  },
+
+  update: async (goalId: string, updates: any) => {
+    return apiCall(`/api/goals/${goalId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  },
+
+  delete: async (goalId: string) => {
+    return apiCall(`/api/goals/${goalId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  getStreak: async (goalId: string) => {
+    return apiCall(`/api/goals/${goalId}/streak`);
+  },
+};
+
+// Check-ins API
+export const checkinsAPI = {
+  getAll: async (goalId?: string) => {
+    const query = goalId ? `?goal_id=${goalId}` : '';
+    return apiCall(`/api/checkins${query}`);
+  },
+
+  create: async (checkinData: any) => {
+    return apiCall('/api/checkins', {
+      method: 'POST',
+      body: JSON.stringify(checkinData),
+    });
+  },
+};
+
+// Posts API
+export const postsAPI = {
+  getAll: async () => {
+    return apiCall('/api/posts');
+  },
+
+  create: async (postData: any) => {
+    return apiCall('/api/posts', {
+      method: 'POST',
+      body: JSON.stringify(postData),
+    });
+  },
+
+  cheer: async (postId: string) => {
+    return apiCall(`/api/posts/${postId}/cheer`, {
+      method: 'POST',
+    });
+  },
+};
