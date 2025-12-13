@@ -1,0 +1,31 @@
+Open Graph Image Instructions
+=============================
+
+To create a proper Open Graph image for social media sharing:
+
+1. Recommended Size: 1200x630 pixels (PNG or JPG)
+2. File name: og-image.png
+3. Location: /app/frontend/public/og-image.png
+
+Suggested Content for the Image:
+- Gwan mascot (the fox character)
+- App name: "Gwan"
+- Tagline: "Accountability Buddy"
+- Background: Warm orange gradient (#F97316 to #FFEDD5)
+- Optional: Key features icons (goals, streaks, chat)
+
+Quick Option:
+You can use online tools like:
+- Canva (canva.com)
+- Figma (figma.com)
+- Or any graphic design tool
+
+Temporary Fallback:
+For now, the Open Graph image URL is set but returns 404.
+The text metadata will still work for link previews.
+
+Once you add the image, social platforms will cache it.
+To force a refresh:
+- Facebook: https://developers.facebook.com/tools/debug/
+- LinkedIn: https://www.linkedin.com/post-inspector/
+- Twitter: Cards need to be validated at https://cards-dev.twitter.com/validator
