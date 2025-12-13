@@ -55,32 +55,38 @@ function AppRouter() {
           <Route path="/community" element={<Community />} />
         </Route>
 
-        {/* Full-screen routes without bottom nav */}
-        <Route
-          path="/chat"
-          element={
-            <ProtectedRoute>
+      {/* Full-screen routes without bottom nav */}
+      <Route
+        path="/chat"
+        element={
+          <ProtectedRoute>
+            <OnboardingRoute>
               <Chat />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
+            </OnboardingRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <OnboardingRoute>
               <Settings />
-            </ProtectedRoute>
-          }
-        />
+            </OnboardingRoute>
+          </ProtectedRoute>
+        }
+      />
 
-        {/* Default redirect */}
-        <Route
-          path="*"
-          element={
-            <Navigate to={user?.onboardingComplete ? '/' : '/onboarding'} replace />
-          }
-        />
-      </Routes>
+      {/* Default redirect */}
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRouter />
     </BrowserRouter>
   );
 }
