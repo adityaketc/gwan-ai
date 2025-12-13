@@ -36,8 +36,8 @@ export default function Settings() {
       if (user) {
         setUser({ ...user, onboardingComplete: false });
       }
-      // Navigate to onboarding
-      navigate('/onboarding', { replace: true });
+      // Navigate to onboarding with restart parameter
+      navigate('/onboarding?restart=true', { replace: true });
     } catch (error) {
       console.error('Failed to restart onboarding:', error);
       setIsLoading(false);
