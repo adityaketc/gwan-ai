@@ -27,6 +27,48 @@ export interface UserSettings {
   eveningTime: 'early' | 'normal' | 'late';
 }
 
+// Journey structure
+export interface DailyTask {
+  title: string;
+  description: string;
+  duration_minutes?: number;
+  difficulty?: string;
+}
+
+export interface Day {
+  day_number: number;
+  date?: string;
+  task?: DailyTask;
+  status: string;
+  completed_at?: string;
+}
+
+export interface Week {
+  week_number: number;
+  theme: string;
+  days: Day[];
+  is_locked: boolean;
+  completion_rate: number;
+}
+
+export interface Milestone {
+  title: string;
+  description: string;
+  is_completed: boolean;
+}
+
+export interface Phase {
+  phase_id: string;
+  name: string;
+  description: string;
+  week_count: number;
+  weeks?: Week[];
+  milestone: Milestone;
+  is_locked: boolean;
+  is_completed: boolean;
+  order: number;
+}
+
 // Goals
 export interface Goal {
   id: string;
@@ -38,6 +80,13 @@ export interface Goal {
   isActive: boolean;
   backupPlan?: string;
   emoji: string;
+  
+  // Phase-based journey
+  phases?: Phase[];
+  current_phase_index?: number;
+  current_week_index?: number;
+  overall_progress?: number;
+  estimated_weeks?: number;
 }
 
 export interface GoalFrequency {
