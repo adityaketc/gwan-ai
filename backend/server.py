@@ -946,16 +946,6 @@ Respond as Gwan, keeping in mind their current progress and goals."""
 # COHORT ROUTES
 # ============================================
 
-@app.on_event("startup")
-async def initialize_cohorts():
-    """Initialize dummy cohorts on startup"""
-    try:
-        from dummy_cohort_data import initialize_dummy_data
-        db = Database.get_db()
-        await initialize_dummy_data(db)
-    except Exception as e:
-        print(f"⚠️  Cohort initialization error: {e}")
-
 @app.post("/api/user/location")
 async def update_user_location(
     request: Request,
