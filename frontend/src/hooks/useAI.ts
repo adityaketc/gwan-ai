@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { KIRA_SYSTEM_PROMPT, buildUserContext } from '../services/ai/prompts';
+import { GWAN_SYSTEM_PROMPT, buildUserContext } from '../services/ai/prompts';
 
 interface AIContext {
   userName: string;
