@@ -471,28 +471,7 @@ export default function Cohort() {
                 );
               })
             )}
-          </motion.div>
-        )}
-
-        {viewMode === 'map' && (
-          <motion.div
-            key="map"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="h-[calc(100vh-180px)] p-4"
-          >
-            <div className="h-full w-full max-w-3xl mx-auto">
-              <CohortMap
-                members={cohort.members}
-                centerLat={cohort.center_lat}
-                centerLon={cohort.center_lon}
-                userLocation={userLocation}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      </div>
 
       {/* Create Post Modal */}
       <CreatePostModal
