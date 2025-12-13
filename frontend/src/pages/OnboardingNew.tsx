@@ -159,6 +159,8 @@ export default function OnboardingNew() {
 
   const handleSaveGoal = async (goalData: any) => {
     try {
+      console.log('💾 Saving goal with full data:', goalData);
+      
       const getFrequency = () => {
         const freq = goalData.frequency?.toLowerCase();
         switch (freq) {
@@ -171,18 +173,27 @@ export default function OnboardingNew() {
       };
 
       const goal = {
-        name: goalData.name,
-        description: goalData.description,
+        name: goalData.name || goalData.title || 'My Goal',
+        description: goalData.description || '',
         emoji: goalData.emoji || '🎯',
         frequency: getFrequency(),
+        // CRITICAL: Include phase structure from backend
+        phases: goalData.phases || [],
+        current_phase_index: goalData.current_phase_index || 0,
+        current_week_index: goalData.current_week_index || 0,
+        overall_progress: goalData.overall_progress || 0,
+        estimated_weeks: goalData.estimated_weeks || 12,
       };
 
-      await addGoal(goal);
+      console.log('💾 Saving goal with phases:', goal.phases?.length || 0, 'phases');
+      const savedGoal = await addGoal(goal);
+      console.log('✅ Goal saved:', savedGoal);
+      
       await completeOnboarding();
 
       setTimeout(() => {
         navigate('/', { replace: true });
-      }, 3000);
+      }, 2000);
     } catch (error) {
       console.error('Failed to save goal:', error);
     }
