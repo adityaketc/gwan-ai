@@ -218,12 +218,22 @@ async def onboarding_chat(
         extract_goal_data_from_conversation
     )
     
-    # Build user context
+    # Count user messages
+    user_message_count = len([m for m in conversation_history if m.get("role") == "user"])
+    
+    # Build user context with urgency
+    urgency = ""
+    if user_message_count >= 3:
+        urgency = "\n\n⚠️ CRITICAL: This is user message #" + str(user_message_count) + ". You MUST create the goal NOW. Include the JSON block in your response."
+    elif user_message_count == 2:
+        urgency = "\n\n⚠️ This is user message #2. Next message MUST create the goal."
+    
     user_context = f"""
 CURRENT USER: {current_user.get('name', 'New user')}
-CONVERSATION LENGTH: {len(conversation_history)} messages
+USER MESSAGES SO FAR: {user_message_count}/3 maximum
+{urgency}
 
-This is a new goal intake conversation. Follow the structured process to deeply understand their goal before creating a plan."""
+This is a new goal intake conversation."""
 
     # Detect conversation state
     collected_data = extract_goal_data_from_conversation(conversation_history)
