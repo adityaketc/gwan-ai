@@ -169,8 +169,12 @@ export default function OnboardingNew() {
   const resetChat = useChatStore((state) => state.reset);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Pre-fill name from Google login
-  const [step, setStep] = useState(1);
+  // Check if this is a "Start Fresh" restart (has URL param) or first-time login
+  const searchParams = new URLSearchParams(window.location.search);
+  const isRestart = searchParams.get('restart') === 'true';
+  
+  // Skip step 1 for first-time users from login, show it for "Start Fresh"
+  const [step, setStep] = useState(isRestart ? 1 : 2);
   const [userName, setUserName] = useState(user?.name || '');
   const [eveningTime, setEveningTime] = useState<'early' | 'normal' | 'late'>('normal');
   const [goalInput, setGoalInput] = useState('');
