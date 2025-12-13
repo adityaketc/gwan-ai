@@ -45,13 +45,6 @@ export default function Login() {
 
         {/* Login card */}
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-neutral-100">
-          <h1 className="text-3xl font-display font-semibold text-neutral-900 text-center mb-2">
-            Welcome to Gwan
-          </h1>
-          <p className="text-neutral-600 text-center mb-8">
-            Your AI-powered accountability partner for building lasting habits
-          </p>
-
           {/* Google Login Button */}
           <button
             onClick={handleGoogleLogin}
