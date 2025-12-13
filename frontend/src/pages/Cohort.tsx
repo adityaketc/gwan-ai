@@ -360,6 +360,19 @@ export default function Cohort() {
                       </div>
                     </div>
                     <p className="text-neutral-800 mb-3">{post.content}</p>
+                    
+                    {/* Post Image */}
+                    {post.image_url && (
+                      <div className="mb-3 rounded-xl overflow-hidden">
+                        <img 
+                          src={post.image_url} 
+                          alt="Post" 
+                          className="w-full h-auto object-cover"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    
                     <div className="flex items-center gap-4 pt-3 border-t">
                       <div className="flex items-center gap-2 text-sm text-neutral-600">
                         <Heart className="w-5 h-5" />
