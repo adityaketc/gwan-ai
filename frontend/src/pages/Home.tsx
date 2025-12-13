@@ -43,6 +43,27 @@ export default function Home() {
     fetchGoals();
   }, [fetchGoals]);
 
+  // Show coachmark after first scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!hasScrolled.current && window.scrollY > 50 && !coachmarkShown.current) {
+        hasScrolled.current = true;
+        // Check if coachmark was already shown in this session
+        const shown = sessionStorage.getItem('cohort_coachmark_shown');
+        if (!shown) {
+          setTimeout(() => {
+            setShowCoachmark(true);
+            coachmarkShown.current = true;
+            sessionStorage.setItem('cohort_coachmark_shown', 'true');
+          }, 500);
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // Check if any goal has phases (journey mode)
   const hasJourneyGoals = useMemo(() => {
     return goals.some(g => g.phases && g.phases.length > 0);
