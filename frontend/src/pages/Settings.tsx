@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell, Clock, Palette, Trash2, Info, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Bell, Clock, Palette, LogOut, Info, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, Button, Modal } from '../components/ui';
 import { Gwan } from '../components/mascot';
@@ -20,7 +20,7 @@ export default function Settings() {
   const resetCheckins = useCheckinStore((state) => state.reset);
   const resetChat = useChatStore((state) => state.reset);
 
-  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showStartFreshConfirm, setShowStartFreshConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
