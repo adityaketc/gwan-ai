@@ -65,12 +65,9 @@ metadata:
   test_sequence: 1
 
 test_plan:
-  current_focus:
-    - "AI Onboarding Chat Access"
-    - "AI Chat Interface Loading"
-    - "AI Chat Message Interaction"
+  current_focus: []
+  stuck_tasks: 
     - "AI API Integration"
-  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
