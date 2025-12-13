@@ -50,7 +50,7 @@ export default function Home() {
   }, [completedCount, pendingCount, goals.length]);
 
   // Gwan's message based on context
-  const kiraMessage = useMemo(() => {
+  const gwanMessage = useMemo(() => {
     if (goals.length === 0) {
       return "Looks like you haven't set any goals yet! Let's add one to get started.";
     }
@@ -76,12 +76,12 @@ export default function Home() {
       <Header />
 
       <div className="px-5 pb-8">
-        {/* Kira Section */}
+        {/* Gwan Section */}
         <Card className="mb-6 p-5 bg-gradient-to-br from-primary-50 to-orange-50 border border-primary-100">
           <div className="flex flex-col items-center text-center">
             <Gwan state={gwanState} size="lg" />
             <GwanSpeechWithAction
-              message={kiraMessage}
+              message={gwanMessage}
               typing={false}
               className="mt-4"
               actionLabel={goals.length === 0 ? "Add a goal" : pendingCount > 0 ? "Let's go!" : undefined}
@@ -213,7 +213,7 @@ export default function Home() {
         />
       )}
 
-      {/* Floating Chat Button - Kira mini face */}
+      {/* Floating Chat Button - Gwan mini face */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}

@@ -25,7 +25,7 @@ export default function ChatMessage({ message }: ChatMessageProps) {
         {!isUser && (
           <div className="flex items-center gap-2 mb-1">
             <span className="text-sm">🦊</span>
-            <span className="text-xs font-medium text-primary-600">Kira</span>
+            <span className="text-xs font-medium text-primary-600">Gwan/span>
           </div>
         )}
         <p className="text-sm leading-relaxed whitespace-pre-wrap">
