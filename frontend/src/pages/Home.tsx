@@ -36,8 +36,8 @@ export default function Home() {
   const goalsWithStatus = useMemo(() => {
     return goals.map((goal) => ({
       goal,
-      streak: getStreak(goal.id),
-      isCompleted: hasCheckedInToday(goal.id),
+      streak: getStreak(goal.goal_id || goal.id),
+      isCompleted: hasCheckedInToday(goal.goal_id || goal.id),
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goals, checkins]);
