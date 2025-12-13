@@ -271,6 +271,15 @@ export default function Home() {
           userId={user.id}
         />
       )}
+
+      {/* Cohort Coachmark */}
+      <Coachmark
+        show={showCoachmark}
+        onClose={() => setShowCoachmark(false)}
+        targetPosition="bottom-center"
+        message="👥 Check out your Cohort tab! Find habit buddies near you and stay motivated together."
+        arrow="down"
+      />
     </div>
   );
 }
