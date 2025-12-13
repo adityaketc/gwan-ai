@@ -35,5 +35,5 @@ echo ""
 
 echo "========================================"
 echo "   Preview URL:"
-echo "   https://d9aba242-f4ed-4798-9369-33e97e4f803c.preview.emergentagent.com"
+echo "   https://gwanetalk.preview.emergentagent.com"
 echo "========================================"

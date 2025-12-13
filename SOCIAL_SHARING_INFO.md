@@ -21,7 +21,7 @@ Your app now has proper Open Graph and Twitter Card meta tags configured!
 
 ### WhatsApp
 1. Open WhatsApp
-2. Paste your URL: `https://d9aba242-f4ed-4798-9369-33e97e4f803c.preview.emergentagent.com`
+2. Paste your URL: `https://gwanetalk.preview.emergentagent.com`
 3. Should show: "Gwan - Accountability Buddy" with the description
 
 ### Facebook

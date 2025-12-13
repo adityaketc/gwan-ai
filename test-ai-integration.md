@@ -9,7 +9,7 @@ Your Anthropic API key has been successfully integrated!
 ## 🧪 How to Test Real AI Chat
 
 ### Step 1: Open Your App
-Go to: https://d9aba242-f4ed-4798-9369-33e97e4f803c.preview.emergentagent.com
+Go to: https://gwanetalk.preview.emergentagent.com
 
 ### Step 2: Navigate to Chat
 1. Click the **floating chat button** (Gwan fox icon) at the bottom right of home page
