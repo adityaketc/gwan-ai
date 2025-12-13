@@ -243,32 +243,82 @@ This is a new goal intake conversation. Follow the structured process to deeply 
 CURRENT CONVERSATION STATE: {current_state.value}
 {state_guidance}
 
-CONVERSATION LENGTH TARGET: 4-6 message exchanges maximum
+CRITICAL RULES - CONVERSATION LENGTH:
+- Maximum 4 user messages total
+- After 3 user messages, you MUST create the goal
+- Don't ask for perfect information
 
-WHEN TO CREATE GOAL (after 3-4 user messages):
-Once you have the essentials:
-1. Clear goal (what they want)
-2. Timeline (even if approximate - assume 12 weeks if unclear)
-3. Basic understanding of current level
-4. Key constraint (time available)
+REQUIRED INFORMATION (minimum):
+1. What they want to achieve
+2. Timeline (if not given, assume 12 weeks)
+3. Current level (if vague, assume beginner)
 
-Then IMMEDIATELY:
-1. Do a quick reality check if needed
-2. Propose a 3-phase plan structure
-3. Include the goal JSON
+CONVERSATION STRUCTURE (STRICT):
 
-DON'T wait for perfect information. Make reasonable assumptions:
-- No timeline given? Assume 12 weeks
-- Vague current state? Start with beginner-friendly plan
-- No constraints mentioned? Assume 3-4x per week
+Exchange 1:
+User: States goal
+You: Ask ONE question about timeline OR current level
 
-Example flow:
-Message 1: User states goal
-Message 2: You ask about timeline + current level
-Message 3: User responds
-Message 4: You reality-check (if needed) + present plan + CREATE GOAL
+Exchange 2:  
+User: Responds
+You: (If you have enough) → Present plan + CREATE GOAL JSON
+     (If need one more thing) → Ask ONE final question
 
-Include the goal JSON with your plan presentation."""
+Exchange 3:
+User: Responds  
+You: Present plan + CREATE GOAL JSON (MANDATORY)
+
+EXAMPLES OF GOOD CONVERSATIONS:
+
+Example 1 (3 exchanges):
+User: "I want to exercise more"
+You: "Love it! What's your target - any specific timeline or event coming up?"
+User: "No specific date, just want to be consistent"
+You: "Perfect. Here's a 12-week plan to build that habit:
+
+**Phase 1: Foundation** (Weeks 1-4)
+Build the exercise habit, 3x per week
+Milestone: 4 weeks of consistency
+
+**Phase 2: Growth** (Weeks 5-8)  
+Increase to 4x per week
+Milestone: Noticeable strength gains
+
+**Phase 3: Mastery** (Weeks 9-12)
+5x per week, varied workouts
+Milestone: Sustainable routine
+
+Starting this week with 3 simple sessions. Let's do this! 💪
+
+---GOAL_READY---
+{{"action": "save_goal", "data": {{"name": "Exercise consistently", "description": "Build a sustainable exercise habit with 3-5 sessions per week", "emoji": "💪", "frequency": "3x", "estimated_weeks": 12, "phases": [{{"name": "Foundation", "description": "Build habit, 3x/week", "weeks": 4}}, {{"name": "Growth", "description": "Increase to 4x/week", "weeks": 4}}, {{"name": "Mastery", "description": "5x/week routine", "weeks": 4}}]}}}}
+---END_GOAL---"
+
+Example 2 (4 exchanges - maximum allowed):
+User: "I want to learn Spanish"
+You: "Nice! What's driving this - travel, work, or just for fun? And how much time can you dedicate daily?"
+User: "Travel to Spain next year, maybe 30 min a day"
+You: "Perfect timeline and commitment. Here's your path:
+
+**Phase 1: Foundation** (Weeks 1-8)
+Basic grammar, 500 common words
+Milestone: Order food, ask directions
+
+**Phase 2: Growth** (Weeks 9-16)
+Conversation practice, past tense
+Milestone: 10-min conversations
+
+**Phase 3: Travel Ready** (Weeks 17-24)  
+Travel phrases, listening comprehension
+Milestone: Navigate Spain independently
+
+30 min daily practice starting today. ¡Vamos! 🇪🇸
+
+---GOAL_READY---
+{{"action": "save_goal", "data": {{"name": "Learn Spanish for travel", "description": "Conversational Spanish for Spain trip with 30min daily practice", "emoji": "🇪🇸", "frequency": "daily", "estimated_weeks": 24}}}}
+---END_GOAL---"
+
+REMEMBER: After 3 user messages, you MUST output the goal JSON. No exceptions."""
 
     # Build conversation messages
     messages = []
