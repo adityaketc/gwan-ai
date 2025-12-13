@@ -177,21 +177,11 @@ export default function OnboardingAI() {
         </div>
       </header>
 
-      {/* Debug Info */}
-      <div className="px-4 py-2 bg-yellow-50 border-b text-xs">
-        <strong>Debug:</strong> Total messages: {messages.length} | 
-        User messages: {messages.filter(m => m.role === 'user').length} | 
-        Bot messages: {messages.filter(m => m.role === 'assistant').length}
-      </div>
-
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
-        {console.log('🎨 Rendering messages:', messages)}
         <AnimatePresence>
-          {messages.map((message, index) => {
-            console.log(`🎨 Message ${index}:`, message);
-            return (
-              <motion.div
+          {messages.map((message, index) => (
+            <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -204,19 +194,16 @@ export default function OnboardingAI() {
                     <Gwan state="playful" size="xs" noAnimation />
                   </div>
                   <Card className="p-3 bg-white">
-                    <span className="text-xs text-gray-400">[Bot]</span>
                     <p className="text-sm text-neutral-800 whitespace-pre-wrap">{message.content}</p>
                   </Card>
                 </div>
               ) : (
                 <div className="p-3 bg-primary-500 text-white max-w-[80%] rounded-2xl shadow-md">
-                  <span className="text-xs opacity-70">[User {index}]</span>
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 </div>
               )}
-              </motion.div>
-            );
-          })}
+            </motion.div>
+          ))}
         </AnimatePresence>
 
         {isLoading && (
