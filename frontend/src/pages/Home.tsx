@@ -120,18 +120,77 @@ export default function Home() {
           </div>
         </Card>
 
-        {/* Today's Habits */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-display font-semibold text-neutral-900">
-              Today's Habits
-            </h2>
-            {goals.length > 0 && (
-              <span className="text-sm text-neutral-500">
-                {completedCount}/{goals.length} done
-              </span>
-            )}
+        {/* View Toggle */}
+        {hasJourneyGoals && (
+          <div className="flex gap-2 mb-4">
+            <Button
+              variant={viewMode === 'list' ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className="flex items-center gap-2"
+            >
+              <List className="w-4 h-4" />
+              List
+            </Button>
+            <Button
+              variant={viewMode === 'journey' ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => setViewMode('journey')}
+              className="flex items-center gap-2"
+            >
+              <Map className="w-4 h-4" />
+              Journey
+            </Button>
           </div>
+        )}
+
+        {/* Journey View */}
+        {viewMode === 'journey' && hasJourneyGoals ? (
+          <section className="space-y-6">
+            {goals
+              .filter(g => g.phases && g.phases.length > 0)
+              .map(goal => (
+                <div key={goal.id}>
+                  <JourneyPath
+                    phases={goal.phases || []}
+                    currentPhaseIndex={goal.current_phase_index || 0}
+                    currentWeekIndex={goal.current_week_index || 0}
+                    goalTitle={goal.name}
+                    goalEmoji={goal.emoji}
+                  />
+                  
+                  {/* Current Week Detail */}
+                  {goal.phases && goal.phases[goal.current_phase_index || 0] && (
+                    <div className="mt-4">
+                      <h3 className="text-lg font-semibold mb-3">This Week</h3>
+                      {goal.phases[goal.current_phase_index || 0].weeks && 
+                       goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0] && (
+                        <WeekView
+                          weekNumber={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].week_number}
+                          theme={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].theme}
+                          days={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].days}
+                          isLocked={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].is_locked}
+                          completionRate={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].completion_rate}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </section>
+        ) : (
+          /* List View */
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-display font-semibold text-neutral-900">
+                Today's Habits
+              </h2>
+              {goals.length > 0 && (
+                <span className="text-sm text-neutral-500">
+                  {completedCount}/{goals.length} done
+                </span>
+              )}
+            </div>
 
           {goals.length === 0 ? (
             <Card className="p-6 text-center">
@@ -180,7 +239,8 @@ export default function Home() {
                 ))}
             </motion.div>
           )}
-        </section>
+          </section>
+        )}
 
         {/* Week Overview */}
         {goals.length > 0 && (
