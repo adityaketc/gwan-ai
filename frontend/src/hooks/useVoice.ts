@@ -1,0 +1,100 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { VoiceService, VoiceState } from '../services/voice/voiceService';
+
+interface UseVoiceOptions {
+  language?: string;
+  continuous?: boolean;
+  onTranscript?: (text: string, isFinal: boolean) => void;
+  onError?: (error: string) => void;
+  autoSubmitOnSilence?: boolean;
+  silenceTimeout?: number;
+}
+
+export function useVoice(options: UseVoiceOptions = {}) {
+  const {
+    language = 'en-US',
+    continuous = true,
+    onTranscript,
+    onError,
+    autoSubmitOnSilence = false,
+    silenceTimeout = 1500,
+  } = options;
+
+  const [state, setState] = useState<VoiceState>({
+    isListening: false,
+    isSpeaking: false,
+    transcript: '',
+    interimTranscript: '',
+    error: null,
+    isSupported: false,
+  });
+
+  const voiceServiceRef = useRef<VoiceService | null>(null);
+  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    voiceServiceRef.current = new VoiceService({ language, continuous, interimResults: true });
+    const service = voiceServiceRef.current;
+
+    service.onTranscript((text, isFinal) => {
+      onTranscript?.(text, isFinal);
+      if (isFinal && autoSubmitOnSilence) {
+        if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = setTimeout(() => {
+          if (service.isListening()) service.stopListening();
+        }, silenceTimeout);
+      }
+    });
+
+    service.onError((error) => onError?.(error));
+    service.onStateChange((partial) => setState((prev) => ({ ...prev, ...partial })));
+    setState((prev) => ({ ...prev, isSupported: service.isSupported() }));
+
+    return () => {
+      if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+      service.destroy();
+    };
+  }, [language, continuous, onTranscript, onError, autoSubmitOnSilence, silenceTimeout]);
+
+  const startListening = useCallback(async () => {
+    try { await voiceServiceRef.current?.startListening(); }
+    catch (error) { onError?.(error instanceof Error ? error.message : 'Failed to start listening'); }
+  }, [onError]);
+
+  const stopListening = useCallback(() => {
+    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    voiceServiceRef.current?.stopListening();
+  }, []);
+
+  const toggleListening = useCallback(async () => {
+    if (state.isListening) stopListening();
+    else await startListening();
+  }, [state.isListening, startListening, stopListening]);
+
+  const speak = useCallback(async (text: string) => {
+    try { await voiceServiceRef.current?.speak(text); }
+    catch (error) { onError?.(error instanceof Error ? error.message : 'Failed to speak'); }
+  }, [onError]);
+
+  const stopSpeaking = useCallback(() => { voiceServiceRef.current?.stopSpeaking(); }, []);
+  const clearTranscript = useCallback(() => { setState((prev) => ({ ...prev, transcript: '', interimTranscript: '' })); }, []);
+  const setLanguage = useCallback((lang: string) => { voiceServiceRef.current?.setLanguage(lang); }, []);
+
+  return {
+    isListening: state.isListening,
+    isSpeaking: state.isSpeaking,
+    transcript: state.transcript,
+    interimTranscript: state.interimTranscript,
+    error: state.error,
+    isSupported: state.isSupported,
+    startListening,
+    stopListening,
+    toggleListening,
+    speak,
+    stopSpeaking,
+    clearTranscript,
+    setLanguage,
+    currentText: state.transcript + state.interimTranscript,
+    hasContent: state.transcript.length > 0 || state.interimTranscript.length > 0,
+  };
+}
