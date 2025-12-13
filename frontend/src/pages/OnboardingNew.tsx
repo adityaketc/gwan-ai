@@ -386,7 +386,7 @@ export default function OnboardingNew() {
       {/* Header - Only show for steps 1-3 */}
       {step < 4 && (
         <header className="flex items-center px-4 py-4">
-          {step > 1 ? (
+          {step > (isRestart ? 1 : 2) ? (
             <button onClick={handleBack} className="p-2 rounded-full hover:bg-neutral-100 transition-colors">
               <ArrowLeft className="w-5 h-5 text-neutral-600" />
             </button>
@@ -394,14 +394,18 @@ export default function OnboardingNew() {
             <div className="w-9" />
           )}
           <div className="flex-1 flex justify-center gap-1.5 px-4">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i < step ? 'w-8 bg-primary-500' : 'w-4 bg-neutral-200'
-                }`}
-              />
-            ))}
+            {Array.from({ length: isRestart ? 3 : 2 }).map((_, i) => {
+              // Adjust progress calculation for skipped step
+              const progressStep = isRestart ? step : step - 1;
+              return (
+                <div
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    i < progressStep ? 'w-8 bg-primary-500' : 'w-4 bg-neutral-200'
+                  }`}
+                />
+              );
+            })}
           </div>
           <button 
             onClick={() => setShowLogoutModal(true)}
