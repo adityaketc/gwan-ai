@@ -209,6 +209,22 @@ export default function OnboardingNew() {
     }
   };
 
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await authAPI.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
+    // Clear all stores
+    resetUser();
+    resetGoals();
+    resetCheckins();
+    resetChat();
+    localStorage.removeItem('auth_token');
+    window.location.href = '/login';
+  };
+
   const startAIChat = async () => {
     setStep(4); // Move to chat step
     setIsLoading(true);
