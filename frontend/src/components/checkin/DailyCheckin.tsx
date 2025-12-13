@@ -49,6 +49,9 @@ export default function DailyCheckin({
   const [shareImage, setShareImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Safely get streak value - prevent rendering objects directly
+  const currentStreakValue = typeof streak?.currentStreak === 'number' ? streak.currentStreak : 0;
+
   const handleComplete = () => {
     addCheckin(createCheckinData(goal.id, userId, true, note, mood));
     setGwanState('excited');
@@ -57,7 +60,7 @@ export default function DailyCheckin({
 
   const handleGoToShare = () => {
     // Auto-generate a caption suggestion
-    const newStreak = streak.currentStreak + 1;
+    const newStreak = currentStreakValue + 1;
     setShareCaption(`Day ${newStreak} of ${goal.name.toLowerCase()}! ${newStreak > 7 ? '🔥' : '💪'}`);
     setStep('share');
   };
