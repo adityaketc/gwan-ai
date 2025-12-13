@@ -615,6 +615,63 @@ async def cheer_post(
 # CHAT / AI ROUTES
 # ============================================
 
+@app.post("/api/vent/message")
+async def vent_message(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Voice-first empathetic venting endpoint - for when users need to be heard"""
+    body = await request.json()
+    user_message = body.get("message", "")
+    conversation_history = body.get("history", [])
+
+    if not user_message:
+        raise HTTPException(status_code=400, detail="Message is required")
+
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+
+    system_prompt = f"""You are Gwan in "listening mode". The user needs to vent and be heard.
+
+Your role:
+- Listen without judgment - this is a SAFE SPACE
+- Validate their feelings genuinely
+- Be warm and present, like a trusted friend
+- Keep responses SHORT (2-3 sentences max) and empathetic
+- Ask occasional supportive questions to show you're really listening
+
+CRITICAL RULES:
+- NEVER redirect to goals, productivity, or "fixing" anything
+- NEVER give unsolicited advice - only if they explicitly ask
+- NEVER minimize their feelings ("at least...", "it could be worse...")
+- NEVER be overly cheerful or use toxic positivity
+
+User's name: {current_user.get('name', 'friend')}
+
+Respond as Gwan - warm, present, and fully focused on listening."""
+
+    messages = [{"role": msg.get("role", "user"), "content": msg.get("content", "")} for msg in conversation_history[-15:]]
+    messages.append({"role": "user", "content": user_message})
+
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                json={"model": "claude-sonnet-4-20250514", "max_tokens": 200, "system": system_prompt, "messages": messages},
+                timeout=30.0
+            )
+            if response.status_code != 200:
+                raise HTTPException(status_code=response.status_code, detail="AI request failed")
+            result = response.json()
+            return {"response": result.get("content", [{}])[0].get("text", ""), "model": "claude-sonnet-4", "gwanState": "listening"}
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="AI service timeout")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
+
 @app.post("/api/chat/message")
 async def chat_message(
     request: Request,
