@@ -25,6 +25,11 @@ export default function Home() {
   const hasCheckedInToday = useCheckinStore((state) => state.hasCheckedInToday);
   const getStreak = useCheckinStore((state) => state.getStreak);
 
+  // State declarations - must come before any code that uses them
+  const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
+  const [showCheckin, setShowCheckin] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'journey'>('list');
+
   // Fetch goals on mount
   useEffect(() => {
     fetchGoals();
@@ -41,10 +46,6 @@ export default function Home() {
       setViewMode('journey');
     }
   }, [hasJourneyGoals, viewMode]);
-
-  const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
-  const [showCheckin, setShowCheckin] = useState(false);
-  const [viewMode, setViewMode] = useState<'list' | 'journey'>('list');
 
   // Calculate completion status
   const goalsWithStatus = useMemo(() => {
