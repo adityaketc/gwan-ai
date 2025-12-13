@@ -268,7 +268,7 @@ Message 2: You ask about timeline + current level
 Message 3: User responds
 Message 4: You reality-check (if needed) + present plan + CREATE GOAL
 
-Include the goal JSON with your plan presentation.
+Include the goal JSON with your plan presentation."""
 
     # Build conversation messages
     messages = []
