@@ -75,14 +75,20 @@ export default function OnboardingNew() {
 
       const response = await onboardingAPI.chat(initialMessage, [userMessageObj], {});
       
+      // Use cleaned response (backend removes JSON)
       const aiMessage = response.response;
-      const aiMessageObj = { role: 'assistant' as const, content: aiMessage };
       
-      setMessages([userMessageObj, aiMessageObj]);
+      // Only add message if not empty
+      if (aiMessage && aiMessage.trim()) {
+        const aiMessageObj = { role: 'assistant' as const, content: aiMessage };
+        setMessages([userMessageObj, aiMessageObj]);
+      }
+      
       setGwanState('playful');
 
       // Check if goal is ready
       if (response.goal_ready && response.goal_data) {
+        setGwanState('excited');
         setTimeout(async () => {
           await handleSaveGoal(response.goal_data);
           setIsComplete(true);
@@ -115,18 +121,25 @@ export default function OnboardingNew() {
     try {
       const response = await onboardingAPI.chat(userMessage, newMessages, {});
       
+      // Use cleaned response (backend already removed JSON)
       const aiMessage = response.response;
-      const aiMessageObj = { role: 'assistant' as const, content: aiMessage };
       
-      const updatedMessages = [...newMessages, aiMessageObj];
-      setMessages(updatedMessages);
+      // Only add non-empty messages
+      let updatedMessages = newMessages;
+      if (aiMessage && aiMessage.trim()) {
+        const aiMessageObj = { role: 'assistant' as const, content: aiMessage };
+        updatedMessages = [...newMessages, aiMessageObj];
+        setMessages(updatedMessages);
+      }
 
+      // Check if goal is ready
       if (response.goal_ready && response.goal_data) {
         setGwanState('excited');
+        // Goal created - trigger completion
         setTimeout(async () => {
           await handleSaveGoal(response.goal_data);
           setIsComplete(true);
-        }, 500);
+        }, 800);
       } else {
         setGwanState('playful');
       }
