@@ -134,58 +134,55 @@ export default function Onboarding() {
     }
   };
 
-  const handleComplete = () => {
-    // Create user with onboardingComplete already set to true
-    const user = createUser(userName, eveningTime);
-    user.onboardingComplete = true;
-    setUser(user);
-
-    // Set up community profile with selected avatar
-    if (selectedAvatar) {
-      setUserProfile({
-        avatar: selectedAvatar,
-        shareLocation: false,
-        isVisible: true,
-      });
-    }
-
-    // Create initial goal with appropriate frequency
-    const goalText = goalInput || selectedTemplate || 'Build a new habit';
-    const template = goalTemplates.find((t) => t.name === selectedTemplate);
-
-    // Convert tracking type to frequency
-    const getFrequency = () => {
-      switch (trackingType) {
-        case '3x':
-          return { type: 'weekly' as const, timesPerWeek: 3 };
-        case '5x':
-          return { type: 'weekly' as const, timesPerWeek: 5 };
-        case 'weekly':
-          return { type: 'weekly' as const, timesPerWeek: 1 };
-        case 'monthly':
-          return { type: 'custom' as const };
-        case 'meals':
-          return { type: 'daily' as const }; // Track as daily with note about meals
-        default:
-          return { type: 'daily' as const };
+  const handleComplete = async () => {
+    try {
+      // Set community avatar
+      if (selectedAvatar) {
+        setUserProfile({
+          avatar: selectedAvatar,
+          shareLocation: false,
+          isVisible: false,
+        });
       }
-    };
 
-    const goalData = createGoalData(
-      user.id,
-      goalText,
-      `My goal is to ${goalText.toLowerCase()}`,
-      template?.emoji || '🎯',
-      getFrequency()
-    );
-    addGoal(goalData);
+      // Create first goal via API
+      const goalText = goalInput || selectedTemplate || 'Build a new habit';
+      const template = goalTemplates.find((t) => t.name === selectedTemplate);
 
-    setGwanState('excited');
+      const getFrequency = () => {
+        switch (trackingType) {
+          case '3x':
+            return { type: 'weekly' as const, timesPerWeek: 3 };
+          case '5x':
+            return { type: 'weekly' as const, timesPerWeek: 5 };
+          default:
+            return { type: 'daily' as const };
+        }
+      };
 
-    // Navigate to home after celebration
-    setTimeout(() => {
+      const goalData = {
+        name: goalText,
+        description: `My goal is to ${goalText.toLowerCase()}`,
+        emoji: template?.emoji || '🎯',
+        frequency: getFrequency(),
+      };
+      
+      await addGoal(goalData);
+
+      // Mark onboarding as complete
+      await completeOnboarding();
+
+      setGwanState('excited');
+
+      // Navigate to home after celebration
+      setTimeout(() => {
+        navigate('/', { replace: true });
+      }, 1500);
+    } catch (error) {
+      console.error('Failed to complete onboarding:', error);
+      // Still navigate on error to avoid being stuck
       navigate('/', { replace: true });
-    }, 1500);
+    }
   };
 
   return (
