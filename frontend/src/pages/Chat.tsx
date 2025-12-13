@@ -34,14 +34,17 @@ export default function Chat() {
     setGwanState('thinking');
 
     try {
-      // Build context
+      // Build context - safely access streak values
       const context = {
         userName: user?.name || 'Friend',
-        goals: goals.map((g) => ({
-          name: g.name,
-          emoji: g.emoji,
-          streak: getStreak(g.goal_id || g.id).currentStreak,
-        })),
+        goals: goals.map((g) => {
+          const streak = getStreak(g.goal_id || g.id);
+          return {
+            name: g.name,
+            emoji: g.emoji,
+            streak: streak?.currentStreak || 0,
+          };
+        }),
       };
 
       // Get conversation history for this conversation
