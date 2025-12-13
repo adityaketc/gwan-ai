@@ -14,6 +14,7 @@ export default function Chat() {
   const goals = allGoals.filter((g) => g.isActive);
   const getStreak = useCheckinStore((state) => state.getStreak);
   const addMessage = useChatStore((state) => state.addMessage);
+  const messages = useChatStore((state) => state.messages);
   const setTyping = useChatStore((state) => state.setTyping);
   const setGwanState = useChatStore((state) => state.setGwanState);
 
@@ -39,12 +40,20 @@ export default function Chat() {
         goals: goals.map((g) => ({
           name: g.name,
           emoji: g.emoji,
-          streak: getStreak(g.id).currentStreak,
+          streak: getStreak(g.goal_id || g.id).currentStreak,
         })),
       };
 
-      // Get AI response
-      const response = await sendMessage(content, context);
+      // Get conversation history for this conversation
+      const conversationHistory = messages
+        .filter(m => m.conversationId === conversationId)
+        .map(m => ({
+          role: m.role,
+          content: m.content
+        }));
+
+      // Get AI response with history
+      const response = await sendMessage(content, context, conversationHistory);
 
       // Add Gwan's response
       addMessage({
@@ -56,6 +65,7 @@ export default function Chat() {
 
       setGwanState('playful');
     } catch (error) {
+      console.error('Chat error:', error);
       // Fallback response if AI fails
       addMessage({
         conversationId,
