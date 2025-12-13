@@ -189,17 +189,17 @@ export default function OnboardingAI() {
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {message.role === 'assistant' ? (
-                <div className="flex gap-3 max-w-[85%]">
-                  <div className="flex-shrink-0 w-8 h-8">
+                <div className="flex gap-2 max-w-[80%]">
+                  <div className="flex-shrink-0 w-6 h-6 mt-1">
                     <Gwan state="playful" size="sm" />
                   </div>
-                  <Card className="p-4 bg-white">
-                    <p className="text-neutral-800 whitespace-pre-wrap">{message.content}</p>
+                  <Card className="p-3 bg-white">
+                    <p className="text-sm text-neutral-800 whitespace-pre-wrap">{message.content}</p>
                   </Card>
                 </div>
               ) : (
-                <Card className="p-4 bg-primary-500 text-white max-w-[85%]">
-                  <p className="whitespace-pre-wrap">{message.content}</p>
+                <Card className="p-3 bg-primary-500 text-white max-w-[80%]">
+                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 </Card>
               )}
             </motion.div>
