@@ -12,18 +12,24 @@ interface AdventureHomeProps {
 
 // Get the active day's task info from goal phases
 function getActiveDayInfo(goal: Goal) {
-  if (!goal.phases || goal.phases.length === 0) return null;
+  if (!goal.phases || !Array.isArray(goal.phases) || goal.phases.length === 0) return null;
   
   const currentPhaseIndex = goal.current_phase_index || 0;
   const currentWeekIndex = goal.current_week_index || 0;
   const currentPhase = goal.phases[currentPhaseIndex];
   
-  if (!currentPhase?.weeks || currentPhase.weeks.length === 0) return null;
+  if (!currentPhase) return null;
   
-  const currentWeek = currentPhase.weeks[currentWeekIndex];
-  if (!currentWeek?.days) return null;
+  // Safety check: ensure weeks is an array
+  const weeks = Array.isArray(currentPhase.weeks) ? currentPhase.weeks : [];
+  if (weeks.length === 0) return null;
   
-  const currentDay = currentWeek.days.find(d => d.status === 'current' || d.status === 'pending');
+  const currentWeek = weeks[currentWeekIndex];
+  if (!currentWeek) return null;
+  
+  // Safety check: ensure days is an array
+  const days = Array.isArray(currentWeek.days) ? currentWeek.days : [];
+  const currentDay = days.find(d => d.status === 'current' || d.status === 'pending');
   
   return {
     phase: currentPhase,
