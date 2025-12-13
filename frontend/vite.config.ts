@@ -5,6 +5,18 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    allowedHosts: ['localhost', '.ngrok-free.app', '.ngrok.io'],
+    host: '0.0.0.0',
+    port: 3000,
+    strictPort: true,
+    allowedHosts: ['.emergentagent.com', 'localhost', '.ngrok-free.app', '.ngrok.io'],
+    hmr: {
+      clientPort: 443,
+      protocol: 'wss'
+    }
   },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    strictPort: true
+  }
 })
