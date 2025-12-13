@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MessageCircle, Sparkles } from 'lucide-react';
@@ -8,6 +8,7 @@ import { GoalCard } from '../components/goals';
 import { DailyCheckin } from '../components/checkin';
 import AdventureHome from '../components/journey/AdventureHome';
 import { Card, Button } from '../components/ui';
+import Coachmark from '../components/ui/Coachmark';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
