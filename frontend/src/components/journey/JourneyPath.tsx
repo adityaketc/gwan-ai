@@ -142,24 +142,26 @@ export default function JourneyPath({
                 )}
 
                 {/* Milestone */}
-                <div
-                  className={`flex items-center gap-2 p-3 rounded-lg ${
-                    phase.milestone.is_completed
-                      ? 'bg-green-100'
-                      : 'bg-neutral-100'
-                  }`}
-                >
-                  <Target
-                    className={`w-4 h-4 ${
-                      phase.milestone.is_completed
-                        ? 'text-green-600'
-                        : 'text-neutral-500'
+                {phase.milestone && (
+                  <div
+                    className={`flex items-center gap-2 p-3 rounded-lg ${
+                      phase.milestone?.is_completed
+                        ? 'bg-green-100'
+                        : 'bg-neutral-100'
                     }`}
-                  />
-                  <span className="text-sm font-medium text-neutral-800">
-                    Milestone: {phase.milestone.title}
-                  </span>
-                </div>
+                  >
+                    <Target
+                      className={`w-4 h-4 ${
+                        phase.milestone?.is_completed
+                          ? 'text-green-600'
+                          : 'text-neutral-500'
+                      }`}
+                    />
+                    <span className="text-sm font-medium text-neutral-800">
+                      Milestone: {phase.milestone?.title || 'Complete this phase'}
+                    </span>
+                  </div>
+                )}
 
                 {/* Locked Overlay */}
                 {phase.is_locked && (
