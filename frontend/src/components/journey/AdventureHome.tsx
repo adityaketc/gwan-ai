@@ -399,8 +399,8 @@ export default function AdventureHome({ goals, onTaskClick, streak }: AdventureH
     goals.length > 0 ? goals[0].id : null
   );
   
-  // Filter to only journey-enabled goals
-  const journeyGoals = goals.filter(g => g.phases && g.phases.length > 0);
+  // Filter to only journey-enabled goals (with valid phases array)
+  const journeyGoals = goals.filter(g => g.phases && Array.isArray(g.phases) && g.phases.length > 0);
   const hasJourneyGoals = journeyGoals.length > 0;
   
   // Use all active goals if no journey goals
