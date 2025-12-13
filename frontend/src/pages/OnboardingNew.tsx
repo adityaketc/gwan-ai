@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sun, Sunset, Moon, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, Sun, Sunset, Moon, Send, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Gwan, GwanSpeech } from '../components/mascot';
 import { Button, Input, Card } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
@@ -20,6 +20,142 @@ const pageVariants = {
   exit: { opacity: 0, x: -50 },
 };
 
+// Building plan transition screen component
+function BuildingPlanScreen({ goalName }: { goalName: string }) {
+  const [currentStep, setCurrentStep] = useState(0);
+  const steps = [
+    { icon: '🎯', text: 'Analyzing your goal...' },
+    { icon: '📅', text: 'Creating your personalized schedule...' },
+    { icon: '✨', text: 'Adding daily milestones...' },
+    { icon: '🚀', text: 'Your journey is ready!' },
+  ];
+
+  useEffect(() => {
+    const timers = steps.map((_, index) => 
+      setTimeout(() => setCurrentStep(index), index * 800)
+    );
+    return () => timers.forEach(clearTimeout);
+  }, []);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-gradient-to-br from-primary-500 via-primary-600 to-orange-500 flex flex-col items-center justify-center z-50 px-6"
+    >
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-32 h-32 bg-white/10 rounded-full"
+            initial={{ 
+              x: Math.random() * 400 - 200, 
+              y: Math.random() * 400 - 200,
+              scale: 0 
+            }}
+            animate={{ 
+              x: Math.random() * 400 - 200, 
+              y: Math.random() * 400 - 200,
+              scale: [0, 1, 0.8, 1],
+            }}
+            transition={{ 
+              duration: 3, 
+              repeat: Infinity,
+              delay: i * 0.3,
+              ease: 'easeInOut'
+            }}
+            style={{ left: `${20 + i * 15}%`, top: `${10 + i * 12}%` }}
+          />
+        ))}
+      </div>
+
+      {/* Main content */}
+      <motion.div
+        initial={{ scale: 0.8, y: 20 }}
+        animate={{ scale: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-10 text-center"
+      >
+        {/* Gwan mascot */}
+        <motion.div
+          animate={{ 
+            y: [0, -10, 0],
+            rotate: [0, 5, -5, 0]
+          }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="w-24 h-24 mx-auto mb-6"
+        >
+          <Gwan state="excited" size="lg" noAnimation />
+        </motion.div>
+
+        {/* Title */}
+        <motion.h2
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-2xl font-bold text-white mb-2"
+        >
+          Building Your Plan
+        </motion.h2>
+        
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-white/80 mb-8 max-w-xs mx-auto"
+        >
+          {goalName ? `Preparing your journey to "${goalName}"` : 'Creating your personalized journey...'}
+        </motion.p>
+
+        {/* Progress steps */}
+        <div className="space-y-3 max-w-xs mx-auto">
+          {steps.map((step, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ 
+                opacity: index <= currentStep ? 1 : 0.3,
+                x: 0 
+              }}
+              transition={{ delay: index * 0.2, duration: 0.3 }}
+              className={`flex items-center gap-3 px-4 py-2 rounded-xl ${
+                index <= currentStep ? 'bg-white/20' : 'bg-white/5'
+              }`}
+            >
+              <span className="text-xl">{step.icon}</span>
+              <span className={`text-sm ${index <= currentStep ? 'text-white' : 'text-white/50'}`}>
+                {step.text}
+              </span>
+              {index < currentStep && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="ml-auto"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-green-300" />
+                </motion.div>
+              )}
+              {index === currentStep && index < steps.length - 1 && (
+                <Loader2 className="w-5 h-5 text-white/80 animate-spin ml-auto" />
+              )}
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Sparkle animation */}
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+          className="absolute -top-4 -right-4"
+        >
+          <Sparkles className="w-8 h-8 text-yellow-300" />
+        </motion.div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function OnboardingNew() {
   const navigate = useNavigate();
   const completeOnboarding = useUserStore((state) => state.completeOnboarding);
@@ -37,6 +173,8 @@ export default function OnboardingNew() {
   const [chatInput, setChatInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [showBuildingScreen, setShowBuildingScreen] = useState(false);
+  const [pendingGoalName, setPendingGoalName] = useState('');
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
