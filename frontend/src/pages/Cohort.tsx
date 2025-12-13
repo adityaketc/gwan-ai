@@ -303,7 +303,7 @@ export default function Cohort() {
         {/* Header */}
         <div className="bg-white border-b sticky top-0 z-10">
           <div className="max-w-3xl mx-auto px-4 py-4">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-xl font-bold text-neutral-900">{dummyCohort.name}</h1>
                 <p className="text-sm text-neutral-600">
@@ -314,32 +314,6 @@ export default function Cohort() {
                 <TrendingUp className="w-4 h-4 text-green-500" />
                 <span className="font-medium text-neutral-900">{dummyCohort.health_score}% active</span>
               </div>
-            </div>
-
-            {/* View Toggle */}
-            <div className="flex gap-2">
-              <button
-                onClick={() => setViewMode('feed')}
-                className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                  viewMode === 'feed'
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                }`}
-              >
-                <MessageSquare className="w-4 h-4 inline mr-2" />
-                Feed
-              </button>
-              <button
-                onClick={() => setViewMode('map')}
-                className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
-                  viewMode === 'map'
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                }`}
-              >
-                <Map className="w-4 h-4 inline mr-2" />
-                Map
-              </button>
             </div>
           </div>
         </div>
