@@ -367,39 +367,27 @@ export default function Cohort() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="max-w-3xl mx-auto p-4"
+            className="h-[calc(100vh-180px)] p-4"
           >
-            <Card className="p-8 text-center">
-              <Map className="w-12 h-12 text-primary-500 mx-auto mb-3" />
-              <h3 className="font-semibold text-neutral-900 mb-2">Map View</h3>
-              <p className="text-neutral-600 text-sm mb-4">
-                See your cohort members on a map (coming soon)
-              </p>
-              
-              {/* Members List */}
-              <div className="space-y-2 mt-6">
-                {cohort.members.map((member) => (
-                  <div
-                    key={member.user_id}
-                    className="flex items-center gap-3 p-3 bg-neutral-50 rounded-lg"
-                  >
-                    <span className="text-2xl">{member.emoji}</span>
-                    <div className="flex-1 text-left">
-                      <p className="font-medium text-neutral-900">{member.name}</p>
-                      <p className="text-sm text-neutral-600">{member.habit.replace('_', ' ')}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold text-primary-600">
-                        {member.streak} day streak
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
+            <div className="h-full w-full max-w-3xl mx-auto">
+              <CohortMap
+                members={cohort.members}
+                centerLat={cohort.center_lat}
+                centerLon={cohort.center_lon}
+                userLocation={userLocation}
+              />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Create Post Modal */}
+      <CreatePostModal
+        isOpen={showCreatePost}
+        onClose={() => setShowCreatePost(false)}
+        onSubmit={handleCreatePost}
+        userName={user?.name || 'You'}
+      />
     </div>
   );
 }
