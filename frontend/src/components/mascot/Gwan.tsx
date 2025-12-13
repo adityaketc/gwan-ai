@@ -5,9 +5,10 @@ import { cn } from '../../utils/cn';
 
 interface GwanProps {
   state?: GwanState;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   onClick?: () => void;
+  noAnimation?: boolean;
 }
 
 // SVG components for each Gwan state
@@ -303,15 +304,24 @@ function GwanBase({ state }: { state: GwanState }) {
   );
 }
 
-export default function Gwan({ state = 'playful', size = 'md', className, onClick }: GwanProps) {
+export default function Gwan({ state = 'playful', size = 'md', className, onClick, noAnimation = false }: GwanProps) {
   const sizes = {
+    xs: 'w-8 h-8',
     sm: 'w-24 h-24',
     md: 'w-36 h-36',
     lg: 'w-48 h-48',
     xl: 'w-64 h-64',
   };
 
-  const animation = stateAnimations[state] || idleBreathing;
+  const animation = noAnimation ? undefined : (stateAnimations[state] || idleBreathing);
+
+  if (noAnimation) {
+    return (
+      <div className={cn(sizes[size], 'select-none', className)} onClick={onClick}>
+        <GwanBase state={state} />
+      </div>
+    );
+  }
 
   return (
     <motion.div
