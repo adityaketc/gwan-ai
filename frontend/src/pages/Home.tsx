@@ -47,10 +47,10 @@ export default function Home() {
   // Calculate overall streak (max of all goals)
   const overallStreak = useMemo(() => {
     if (goals.length === 0) return { currentStreak: 0, longestStreak: 0 };
-    const streaks = goals.map(g => getStreak(g.goal_id || g.id));
+    const streaks = goals.map(g => safeStreak(getStreak(g.goal_id || g.id)));
     return {
-      currentStreak: Math.max(...streaks.map(s => s.currentStreak), 0),
-      longestStreak: Math.max(...streaks.map(s => s.longestStreak), 0),
+      currentStreak: Math.max(...streaks.map(s => s.currentStreak || 0), 0),
+      longestStreak: Math.max(...streaks.map(s => s.longestStreak || 0), 0),
     };
   }, [goals, getStreak]);
 
@@ -58,7 +58,7 @@ export default function Home() {
   const goalsWithStatus = useMemo(() => {
     return goals.map((goal) => ({
       goal,
-      streak: getStreak(goal.goal_id || goal.id),
+      streak: safeStreak(getStreak(goal.goal_id || goal.id)),
       isCompleted: hasCheckedInToday(goal.goal_id || goal.id),
     }));
   }, [goals, checkins, getStreak, hasCheckedInToday]);
