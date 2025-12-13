@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Navigation, RefreshCw } from 'lucide-react';
+import { Navigation, RefreshCw, Users, Globe } from 'lucide-react';
 import {
   CommunityMap,
   UserProfileSheet,
