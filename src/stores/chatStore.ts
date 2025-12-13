@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ChatMessage, KiraState } from '../types';
+import type { ChatMessage, GwanState } from '../types';
 
 interface ChatState {
   messages: ChatMessage[];
   isTyping: boolean;
-  currentKiraState: KiraState;
+  currentGwanState: GwanState;
   addMessage: (message: Omit<ChatMessage, 'id' | 'timestamp'>) => ChatMessage;
   setTyping: (isTyping: boolean) => void;
-  setKiraState: (state: KiraState) => void;
+  setGwanState: (state: GwanState) => void;
   getRecentMessages: (count: number) => ChatMessage[];
   clearChat: () => void;
   reset: () => void;
@@ -19,7 +19,7 @@ export const useChatStore = create<ChatState>()(
     (set, get) => ({
       messages: [],
       isTyping: false,
-      currentKiraState: 'playful',
+      currentGwanState: 'playful',
 
       addMessage: (messageData) => {
         const newMessage: ChatMessage = {
@@ -33,7 +33,7 @@ export const useChatStore = create<ChatState>()(
 
       setTyping: (isTyping) => set({ isTyping }),
 
-      setKiraState: (state) => set({ currentKiraState: state }),
+      setGwanState: (state) => set({ currentGwanState: state }),
 
       getRecentMessages: (count) => {
         const messages = get().messages;
@@ -43,7 +43,7 @@ export const useChatStore = create<ChatState>()(
       clearChat: () => set({ messages: [] }),
 
       reset: () =>
-        set({ messages: [], isTyping: false, currentKiraState: 'playful' }),
+        set({ messages: [], isTyping: false, currentGwanState: 'playful' }),
     }),
     {
       name: 'resolv-chat',

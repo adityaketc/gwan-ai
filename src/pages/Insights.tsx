@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Trophy, TrendingUp } from 'lucide-react';
 import { Card } from '../components/ui';
-import { Kira } from '../components/mascot';
+import { Gwan } from '../components/mascot';
 import { StreakCalendar, PatternCard, samplePatterns } from '../components/insights';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
@@ -45,15 +45,15 @@ export default function Insights() {
       {/* Week Calendar */}
       <StreakCalendar checkins={checkins} />
 
-      {/* Kira's Observations */}
+      {/* Gwan's Observations */}
       <section className="mt-6">
         <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
-          Kira's Observations
+          Gwan's Observations
         </h2>
 
         {goals.length === 0 ? (
           <Card className="p-6 text-center">
-            <Kira state="thinking" size="md" className="mx-auto" />
+            <Gwan state="thinking" size="md" className="mx-auto" />
             <p className="text-neutral-600 mt-4">
               Start tracking your habits and I'll share insights about your patterns!
             </p>
@@ -67,7 +67,7 @@ export default function Insights() {
         ) : (
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <Kira state="thinking" size="sm" />
+              <Gwan state="thinking" size="sm" />
               <p className="text-neutral-600 text-sm">
                 Keep checking in! I'm looking for patterns to help you succeed.
               </p>

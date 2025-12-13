@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Trash2, ChevronRight, Flame } from 'lucide-react';
 import { Card, Button, Modal, Input } from '../components/ui';
-import { Kira, KiraSpeech } from '../components/mascot';
+import { Gwan, GwanSpeech } from '../components/mascot';
 import { useGoalStore, createGoalData, goalTemplates } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
 import { useUserStore } from '../stores/userStore';
@@ -68,7 +68,7 @@ export default function Goals() {
 
         {activeGoals.length === 0 ? (
           <Card className="p-6 text-center">
-            <Kira state="playful" size="md" className="mx-auto" />
+            <Gwan state="playful" size="md" className="mx-auto" />
             <p className="text-neutral-600 mt-4 mb-2">No goals yet!</p>
             <p className="text-sm text-neutral-400 mb-4">
               Let's create your first goal together
@@ -188,8 +188,8 @@ export default function Goals() {
       >
         <div className="p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Kira state="excited" size="sm" />
-            <KiraSpeech
+            <Gwan state="excited" size="sm" />
+            <GwanSpeech
               message="What do you want to work on?"
               typing={false}
               className="flex-1"
@@ -245,7 +245,7 @@ export default function Goals() {
         size="sm"
       >
         <div className="p-6">
-          <Kira state="concerned" size="sm" className="mx-auto mb-4" />
+          <Gwan state="concerned" size="sm" className="mx-auto mb-4" />
           <p className="text-center text-neutral-600 mb-6">
             Are you sure you want to delete this goal? This can't be undone.
           </p>

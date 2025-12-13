@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Sun, Sunset, Moon } from 'lucide-react';
-import { Kira, KiraSpeech } from '../components/mascot';
+import { Gwan, GwanSpeech } from '../components/mascot';
 import { Button, Input, Card } from '../components/ui';
 import { AvatarSelector } from '../components/community';
 import { useUserStore, createUser } from '../stores/userStore';
 import { useGoalStore, createGoalData, goalTemplates } from '../stores/goalStore';
 import { useCommunityStore } from '../stores/communityStore';
-import type { KiraState, AnimalAvatar } from '../types';
+import type { GwanState, AnimalAvatar } from '../types';
 
 const pageVariants = {
   initial: { opacity: 0, x: 50 },
@@ -27,7 +27,7 @@ export default function Onboarding() {
   const [eveningTime, setEveningTime] = useState<'early' | 'normal' | 'late'>('normal');
   const [goalInput, setGoalInput] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [kiraState, setKiraState] = useState<KiraState>('playful');
+  const [gwanState, setGwanState] = useState<GwanState>('playful');
   const [trackingType, setTrackingType] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<AnimalAvatar | null>(null);
 
@@ -98,36 +98,36 @@ export default function Onboarding() {
   const handleNext = () => {
     if (step < totalSteps) {
       setStep(step + 1);
-      updateKiraState(step + 1);
+      updateGwanState(step + 1);
     }
   };
 
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
-      updateKiraState(step - 1);
+      updateGwanState(step - 1);
     }
   };
 
-  const updateKiraState = (newStep: number) => {
+  const updateGwanState = (newStep: number) => {
     switch (newStep) {
       case 1:
-        setKiraState('playful');
+        setGwanState('playful');
         break;
       case 2:
-        setKiraState('thinking');
+        setGwanState('thinking');
         break;
       case 3:
-        setKiraState('excited');
+        setGwanState('excited');
         break;
       case 4:
-        setKiraState('thinking');
+        setGwanState('thinking');
         break;
       case 5:
-        setKiraState('excited');
+        setGwanState('excited');
         break;
       case 6:
-        setKiraState('determined');
+        setGwanState('determined');
         break;
     }
   };
@@ -178,7 +178,7 @@ export default function Onboarding() {
     );
     addGoal(goalData);
 
-    setKiraState('excited');
+    setGwanState('excited');
 
     // Navigate to home after celebration
     setTimeout(() => {
@@ -228,9 +228,9 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center text-center"
             >
-              <Kira state={kiraState} size="xl" />
-              <KiraSpeech
-                message="Hey there! I'm Kira. I'm going to be your accountability partner this year. And trust me, I take that job seriously."
+              <Gwan state={gwanState} size="xl" />
+              <GwanSpeech
+                message="Hey there! I'm Gwan. I'm going to be your accountability partner this year. And trust me, I take that job seriously."
                 className="mt-6 mb-8"
               />
               <Button size="lg" onClick={handleNext}>
@@ -249,8 +249,8 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center w-full max-w-sm"
             >
-              <Kira state={kiraState} size="lg" />
-              <KiraSpeech
+              <Gwan state={gwanState} size="lg" />
+              <GwanSpeech
                 message="First things first - what should I call you?"
                 className="mt-4 mb-6"
                 typing={false}
@@ -314,8 +314,8 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center w-full max-w-sm"
             >
-              <Kira state={kiraState} size="lg" />
-              <KiraSpeech
+              <Gwan state={gwanState} size="lg" />
+              <GwanSpeech
                 message={`Okay ${userName}, let's talk about what you want to change this year. Don't worry about being specific yet - just tell me what's on your mind.`}
                 className="mt-4 mb-6"
                 typing={false}
@@ -373,7 +373,7 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center w-full max-w-sm"
             >
-              <Kira state={kiraState} size="md" />
+              <Gwan state={gwanState} size="md" />
 
               <div className="w-full space-y-4 mt-4">
                 <Card className="p-4">
@@ -441,8 +441,8 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center w-full max-w-sm"
             >
-              <Kira state={kiraState} size="md" />
-              <KiraSpeech
+              <Gwan state={gwanState} size="md" />
+              <GwanSpeech
                 message={`Almost there, ${userName}! One more thing - pick your spirit animal for the community map. This is how other people will see you!`}
                 className="mt-4 mb-6"
                 typing={false}
@@ -475,8 +475,8 @@ export default function Onboarding() {
               exit="exit"
               className="flex flex-col items-center w-full max-w-sm"
             >
-              <Kira state={kiraState} size="lg" />
-              <KiraSpeech
+              <Gwan state={gwanState} size="lg" />
+              <GwanSpeech
                 message="Alright, let's make this official."
                 className="mt-4 mb-6"
                 typing={false}

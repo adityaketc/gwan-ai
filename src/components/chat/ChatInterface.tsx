@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import { Kira } from '../mascot';
+import { Gwan } from '../mascot';
 import { useChatStore } from '../../stores/chatStore';
 
 interface ChatInterfaceProps {
@@ -26,9 +26,9 @@ export default function ChatInterface({ onSendMessage, isLoading = false }: Chat
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-8">
-            <Kira state="playful" size="lg" />
+            <Gwan state="playful" size="lg" />
             <h3 className="text-lg font-display font-semibold text-neutral-800 mt-4">
-              Chat with Kira
+              Chat with Gwan
             </h3>
             <p className="text-neutral-500 text-sm mt-2 max-w-xs">
               Ask me anything about your goals, habits, or just chat. I'm here to help!
@@ -77,7 +77,7 @@ export default function ChatInterface({ onSendMessage, isLoading = false }: Chat
       <ChatInput
         onSend={onSendMessage}
         disabled={isLoading || isTyping}
-        placeholder="Ask Kira anything..."
+        placeholder="Ask Gwan anything..."
       />
     </div>
   );

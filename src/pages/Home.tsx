@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Flame } from 'lucide-react';
 import { Header } from '../components/layout';
-import { Kira, KiraSpeechWithAction } from '../components/mascot';
+import { Gwan, GwanSpeechWithAction } from '../components/mascot';
 import { GoalCard } from '../components/goals';
 import { DailyCheckin } from '../components/checkin';
 import { StreakCalendar } from '../components/insights';
@@ -11,7 +11,7 @@ import { Card } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
-import type { Goal, KiraState } from '../types';
+import type { Goal, GwanState } from '../types';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -39,8 +39,8 @@ export default function Home() {
   const pendingCount = goalsWithStatus.filter((g) => !g.isCompleted).length;
   const completedCount = goalsWithStatus.filter((g) => g.isCompleted).length;
 
-  // Determine Kira's state based on progress
-  const kiraState: KiraState = useMemo(() => {
+  // Determine Gwan's state based on progress
+  const gwanState: GwanState = useMemo(() => {
     if (completedCount === goals.length && goals.length > 0) return 'proud';
     if (pendingCount === 0) return 'playful';
     const hour = new Date().getHours();
@@ -49,7 +49,7 @@ export default function Home() {
     return 'playful';
   }, [completedCount, pendingCount, goals.length]);
 
-  // Kira's message based on context
+  // Gwan's message based on context
   const kiraMessage = useMemo(() => {
     if (goals.length === 0) {
       return "Looks like you haven't set any goals yet! Let's add one to get started.";
@@ -79,8 +79,8 @@ export default function Home() {
         {/* Kira Section */}
         <Card className="mb-6 p-5 bg-gradient-to-br from-primary-50 to-orange-50 border border-primary-100">
           <div className="flex flex-col items-center text-center">
-            <Kira state={kiraState} size="lg" />
-            <KiraSpeechWithAction
+            <Gwan state={gwanState} size="lg" />
+            <GwanSpeechWithAction
               message={kiraMessage}
               typing={false}
               className="mt-4"

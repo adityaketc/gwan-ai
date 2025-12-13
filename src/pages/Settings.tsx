@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, Bell, Clock, Palette, Trash2, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, Button, Modal } from '../components/ui';
-import { Kira } from '../components/mascot';
+import { Gwan } from '../components/mascot';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
@@ -55,7 +55,7 @@ export default function Settings() {
           </h2>
           <Card className="p-4">
             <div className="flex items-center gap-4">
-              <Kira state="playful" size="sm" />
+              <Gwan state="playful" size="sm" />
               <div>
                 <p className="font-medium text-neutral-800">{user?.name}</p>
                 <p className="text-sm text-neutral-500">
@@ -122,10 +122,10 @@ export default function Settings() {
           </Card>
         </section>
 
-        {/* Kira's Tone */}
+        {/* Gwan's Tone */}
         <section>
           <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
-            Kira's Personality
+            Gwan's Personality
           </h2>
           <Card padding="none">
             {toneOptions.map((option, index) => (
@@ -213,7 +213,7 @@ export default function Settings() {
         size="sm"
       >
         <div className="p-6">
-          <Kira state="concerned" size="sm" className="mx-auto mb-4" />
+          <Gwan state="concerned" size="sm" className="mx-auto mb-4" />
           <p className="text-center text-neutral-600 mb-2">
             This will delete all your goals, check-ins, and chat history.
           </p>

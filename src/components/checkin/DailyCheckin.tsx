@@ -2,10 +2,10 @@ import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { X, Flame, Camera } from 'lucide-react';
 import { Modal, Button } from '../ui';
-import { Kira, KiraSpeech } from '../mascot';
+import { Gwan, GwanSpeech } from '../mascot';
 import { useCheckinStore, createCheckinData } from '../../stores/checkinStore';
 import { useCommunityStore } from '../../stores/communityStore';
-import type { Goal, Streak, SkipReason, KiraState } from '../../types';
+import type { Goal, Streak, SkipReason, GwanState } from '../../types';
 
 interface DailyCheckinProps {
   isOpen: boolean;
@@ -44,14 +44,14 @@ export default function DailyCheckin({
   const [note, setNote] = useState('');
   const [mood, setMood] = useState<1 | 2 | 3 | 4 | 5 | undefined>();
   const [skipReason, setSkipReason] = useState<SkipReason | undefined>();
-  const [kiraState, setKiraState] = useState<KiraState>('playful');
+  const [gwanState, setGwanState] = useState<GwanState>('playful');
   const [shareCaption, setShareCaption] = useState('');
   const [shareImage, setShareImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleComplete = () => {
     addCheckin(createCheckinData(goal.id, userId, true, note, mood));
-    setKiraState('excited');
+    setGwanState('excited');
     setStep('success');
   };
 
@@ -86,7 +86,7 @@ export default function DailyCheckin({
   };
 
   const handleSkip = () => {
-    setKiraState('concerned');
+    setGwanState('concerned');
     setStep('skip');
   };
 
@@ -101,7 +101,7 @@ export default function DailyCheckin({
     setNote('');
     setMood(undefined);
     setSkipReason(undefined);
-    setKiraState('playful');
+    setGwanState('playful');
     setShareCaption('');
     setShareImage(null);
   };
@@ -200,8 +200,8 @@ export default function DailyCheckin({
             animate={{ opacity: 1 }}
           >
             <div className="flex items-center gap-3 mb-4">
-              <Kira state={kiraState} size="sm" />
-              <KiraSpeech
+              <Gwan state={gwanState} size="sm" />
+              <GwanSpeech
                 message="No judgment - but I'm curious what got in the way. Want to share?"
                 typing={false}
                 className="flex-1"
@@ -251,7 +251,7 @@ export default function DailyCheckin({
             animate={{ opacity: 1, scale: 1 }}
             className="text-center py-4"
           >
-            <Kira state={kiraState} size="lg" className="mx-auto" />
+            <Gwan state={gwanState} size="lg" className="mx-auto" />
             <h3 className="text-xl font-display font-semibold text-neutral-900 mt-4">
               {streak.currentStreak > 7
                 ? '🔥 You\'re on fire!'
@@ -282,7 +282,7 @@ export default function DailyCheckin({
             animate={{ opacity: 1 }}
           >
             <div className="flex items-center gap-3 mb-4">
-              <Kira state="excited" size="sm" />
+              <Gwan state="excited" size="sm" />
               <p className="text-neutral-700 text-sm">
                 Let your community know you're crushing it! 🎉
               </p>

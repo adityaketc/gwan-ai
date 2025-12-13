@@ -15,7 +15,7 @@ export default function Chat() {
   const getStreak = useCheckinStore((state) => state.getStreak);
   const addMessage = useChatStore((state) => state.addMessage);
   const setTyping = useChatStore((state) => state.setTyping);
-  const setKiraState = useChatStore((state) => state.setKiraState);
+  const setGwanState = useChatStore((state) => state.setGwanState);
 
   const { sendMessage, isLoading } = useAI();
   const [conversationId] = useState(generateConversationId);
@@ -30,7 +30,7 @@ export default function Chat() {
 
     // Show typing indicator
     setTyping(true);
-    setKiraState('thinking');
+    setGwanState('thinking');
 
     try {
       // Build context
@@ -46,24 +46,24 @@ export default function Chat() {
       // Get AI response
       const response = await sendMessage(content, context);
 
-      // Add Kira's response
+      // Add Gwan's response
       addMessage({
         conversationId,
         role: 'assistant',
         content: response,
-        kiraState: 'playful',
+        gwanState: 'playful',
       });
 
-      setKiraState('playful');
+      setGwanState('playful');
     } catch (error) {
       // Fallback response if AI fails
       addMessage({
         conversationId,
         role: 'assistant',
         content: "Sorry, I'm having trouble connecting right now. Let's try again in a moment!",
-        kiraState: 'concerned',
+        gwanState: 'concerned',
       });
-      setKiraState('concerned');
+      setGwanState('concerned');
     } finally {
       setTyping(false);
     }
@@ -82,7 +82,7 @@ export default function Chat() {
         <div className="flex items-center gap-2">
           <span className="text-xl">🦊</span>
           <div>
-            <h1 className="font-medium text-neutral-900">Chat with Kira</h1>
+            <h1 className="font-medium text-neutral-900">Chat with Gwan</h1>
             <p className="text-xs text-neutral-500">Your accountability partner</p>
           </div>
         </div>
