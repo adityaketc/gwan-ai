@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, Bell, Clock, Palette, Trash2, Info } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Bell, Clock, Palette, Trash2, Info, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, Button, Modal } from '../components/ui';
 import { Gwan } from '../components/mascot';
@@ -7,9 +8,12 @@ import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
 import { useChatStore } from '../stores/chatStore';
+import { authAPI } from '../services/api';
 
 export default function Settings() {
+  const navigate = useNavigate();
   const user = useUserStore((state) => state.user);
+  const setUser = useUserStore((state) => state.setUser);
   const updateSettings = useUserStore((state) => state.updateSettings);
   const resetUser = useUserStore((state) => state.reset);
   const resetGoals = useGoalStore((state) => state.reset);
@@ -17,6 +21,28 @@ export default function Settings() {
   const resetChat = useChatStore((state) => state.reset);
 
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showStartFreshConfirm, setShowStartFreshConfirm] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleStartFresh = async () => {
+    setIsLoading(true);
+    try {
+      await authAPI.restartOnboarding();
+      // Reset local stores
+      resetGoals();
+      resetCheckins();
+      resetChat();
+      // Update user state
+      if (user) {
+        setUser({ ...user, onboardingComplete: false });
+      }
+      // Navigate to onboarding
+      navigate('/onboarding', { replace: true });
+    } catch (error) {
+      console.error('Failed to restart onboarding:', error);
+      setIsLoading(false);
+    }
+  };
 
   const handleReset = () => {
     resetUser();
