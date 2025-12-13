@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="#F97316"/>
+
+  <!-- Fox face -->
+  <ellipse cx="50" cy="55" rx="30" ry="25" fill="#FB923C"/>
+
+  <!-- Cream face mask -->
+  <path d="M35 52 Q50 70 65 52 Q57 58 50 58 Q43 58 35 52" fill="#FFF7ED"/>
+
+  <!-- Left ear -->
+  <path d="M22 38 L30 15 L42 38 Z" fill="#F97316"/>
+  <path d="M25 36 L31 20 L38 36 Z" fill="#FDBA74"/>
+
+  <!-- Right ear -->
+  <path d="M78 38 L70 15 L58 38 Z" fill="#F97316"/>
+  <path d="M75 36 L69 20 L62 36 Z" fill="#FDBA74"/>
+
+  <!-- Eyes -->
+  <circle cx="40" cy="48" r="5" fill="#44403C"/>
+  <circle cx="41" cy="47" r="1.5" fill="white"/>
+  <circle cx="60" cy="48" r="5" fill="#44403C"/>
+  <circle cx="61" cy="47" r="1.5" fill="white"/>
+
+  <!-- Nose -->
+  <ellipse cx="50" cy="56" rx="3" ry="2.5" fill="#44403C"/>
+
+  <!-- Smile -->
+  <path d="M45 60 Q50 65 55 60" stroke="#44403C" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>

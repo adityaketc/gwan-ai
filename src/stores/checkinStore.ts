@@ -1,0 +1,150 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { format, parseISO, differenceInDays, subDays } from 'date-fns';
+import type { Checkin, SkipReason, Streak } from '../types';
+
+interface CheckinState {
+  checkins: Checkin[];
+  addCheckin: (checkin: Omit<Checkin, 'id' | 'createdAt'>) => Checkin;
+  updateCheckin: (id: string, updates: Partial<Checkin>) => void;
+  getCheckinsByGoal: (goalId: string) => Checkin[];
+  getCheckinsByDate: (date: string) => Checkin[];
+  getTodaysCheckins: () => Checkin[];
+  getStreak: (goalId: string) => Streak;
+  hasCheckedInToday: (goalId: string) => boolean;
+  getRecentCheckins: (days: number) => Checkin[];
+  reset: () => void;
+}
+
+export const useCheckinStore = create<CheckinState>()(
+  persist(
+    (set, get) => ({
+      checkins: [],
+
+      addCheckin: (checkinData) => {
+        const newCheckin: Checkin = {
+          ...checkinData,
+          id: crypto.randomUUID(),
+          createdAt: new Date(),
+        };
+        set((state) => ({ checkins: [...state.checkins, newCheckin] }));
+        return newCheckin;
+      },
+
+      updateCheckin: (id, updates) =>
+        set((state) => ({
+          checkins: state.checkins.map((checkin) =>
+            checkin.id === id ? { ...checkin, ...updates } : checkin
+          ),
+        })),
+
+      getCheckinsByGoal: (goalId) =>
+        get().checkins.filter((c) => c.goalId === goalId),
+
+      getCheckinsByDate: (date) =>
+        get().checkins.filter((c) => c.date === date),
+
+      getTodaysCheckins: () => {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        return get().checkins.filter((c) => c.date === today);
+      },
+
+      getStreak: (goalId) => {
+        const checkins = get()
+          .checkins.filter((c) => c.goalId === goalId && c.completed)
+          .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+        if (checkins.length === 0) {
+          return { goalId, currentStreak: 0, longestStreak: 0, lastCompletedDate: '' };
+        }
+
+        let currentStreak = 0;
+        let longestStreak = 0;
+        let tempStreak = 0;
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const yesterday = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+
+        // Calculate current streak
+        const lastCheckin = checkins[0];
+        if (lastCheckin.date === today || lastCheckin.date === yesterday) {
+          currentStreak = 1;
+          let checkDate = lastCheckin.date === today ? subDays(new Date(), 1) : subDays(new Date(), 2);
+
+          for (let i = 1; i < checkins.length; i++) {
+            const expectedDate = format(checkDate, 'yyyy-MM-dd');
+            if (checkins[i].date === expectedDate) {
+              currentStreak++;
+              checkDate = subDays(checkDate, 1);
+            } else {
+              break;
+            }
+          }
+        }
+
+        // Calculate longest streak
+        const allDates = checkins.map((c) => c.date).sort();
+        tempStreak = 1;
+        longestStreak = 1;
+
+        for (let i = 1; i < allDates.length; i++) {
+          const prevDate = parseISO(allDates[i - 1]);
+          const currDate = parseISO(allDates[i]);
+          const diff = differenceInDays(currDate, prevDate);
+
+          if (diff === 1) {
+            tempStreak++;
+            longestStreak = Math.max(longestStreak, tempStreak);
+          } else if (diff > 1) {
+            tempStreak = 1;
+          }
+        }
+
+        longestStreak = Math.max(longestStreak, currentStreak);
+
+        return {
+          goalId,
+          currentStreak,
+          longestStreak,
+          lastCompletedDate: lastCheckin.date,
+        };
+      },
+
+      hasCheckedInToday: (goalId) => {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        return get().checkins.some((c) => c.goalId === goalId && c.date === today);
+      },
+
+      getRecentCheckins: (days) => {
+        const cutoff = subDays(new Date(), days);
+        return get().checkins.filter(
+          (c) => new Date(c.createdAt) >= cutoff
+        );
+      },
+
+      reset: () => set({ checkins: [] }),
+    }),
+    {
+      name: 'resolv-checkins',
+    }
+  )
+);
+
+// Helper to create a checkin
+export function createCheckinData(
+  goalId: string,
+  userId: string,
+  completed: boolean,
+  note?: string,
+  mood?: 1 | 2 | 3 | 4 | 5,
+  skipReason?: SkipReason
+): Omit<Checkin, 'id' | 'createdAt'> {
+  return {
+    goalId,
+    userId,
+    date: format(new Date(), 'yyyy-MM-dd'),
+    completed,
+    note,
+    mood,
+    skipReason,
+  };
+}

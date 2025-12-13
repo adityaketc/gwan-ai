@@ -1,0 +1,242 @@
+import { useState } from 'react';
+import { ArrowLeft, Bell, Clock, Palette, Trash2, Info } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Card, Button, Modal } from '../components/ui';
+import { Kira } from '../components/mascot';
+import { useUserStore } from '../stores/userStore';
+import { useGoalStore } from '../stores/goalStore';
+import { useCheckinStore } from '../stores/checkinStore';
+import { useChatStore } from '../stores/chatStore';
+
+export default function Settings() {
+  const user = useUserStore((state) => state.user);
+  const updateSettings = useUserStore((state) => state.updateSettings);
+  const resetUser = useUserStore((state) => state.reset);
+  const resetGoals = useGoalStore((state) => state.reset);
+  const resetCheckins = useCheckinStore((state) => state.reset);
+  const resetChat = useChatStore((state) => state.reset);
+
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+
+  const handleReset = () => {
+    resetUser();
+    resetGoals();
+    resetCheckins();
+    resetChat();
+    window.location.href = '/';
+  };
+
+  const toneOptions = [
+    { value: 'encouraging', label: 'Encouraging', desc: 'Extra supportive' },
+    { value: 'balanced', label: 'Balanced', desc: 'Mix of support & honesty' },
+    { value: 'direct', label: 'Direct', desc: 'Tell it like it is' },
+  ] as const;
+
+  return (
+    <div className="min-h-screen bg-app-primary">
+      {/* Header */}
+      <header className="flex items-center gap-3 px-4 py-4 bg-white border-b border-neutral-100">
+        <Link
+          to="/"
+          className="p-2 -ml-2 rounded-full hover:bg-neutral-100 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-neutral-600" />
+        </Link>
+        <h1 className="text-xl font-display font-semibold text-neutral-900">
+          Settings
+        </h1>
+      </header>
+
+      <div className="px-5 py-6 space-y-6">
+        {/* Profile */}
+        <section>
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            Profile
+          </h2>
+          <Card className="p-4">
+            <div className="flex items-center gap-4">
+              <Kira state="playful" size="sm" />
+              <div>
+                <p className="font-medium text-neutral-800">{user?.name}</p>
+                <p className="text-sm text-neutral-500">
+                  Member since{' '}
+                  {user?.createdAt
+                    ? new Date(user.createdAt).toLocaleDateString()
+                    : 'today'}
+                </p>
+              </div>
+            </div>
+          </Card>
+        </section>
+
+        {/* Notifications */}
+        <section>
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            Notifications
+          </h2>
+          <Card padding="none">
+            <div className="flex items-center justify-between p-4 border-b border-neutral-100">
+              <div className="flex items-center gap-3">
+                <Bell className="w-5 h-5 text-neutral-400" />
+                <div>
+                  <p className="font-medium text-neutral-800">Daily Reminders</p>
+                  <p className="text-sm text-neutral-500">Get reminded to check in</p>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={user?.settings.notificationsEnabled || false}
+                  onChange={(e) =>
+                    updateSettings({ notificationsEnabled: e.target.checked })
+                  }
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-neutral-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-500"></div>
+              </label>
+            </div>
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <Clock className="w-5 h-5 text-neutral-400" />
+                <div>
+                  <p className="font-medium text-neutral-800">Reminder Time</p>
+                  <p className="text-sm text-neutral-500">
+                    {user?.settings.reminderTime || '7:00 PM'}
+                  </p>
+                </div>
+              </div>
+              <select
+                value={user?.settings.reminderTime || '19:00'}
+                onChange={(e) => updateSettings({ reminderTime: e.target.value })}
+                className="px-3 py-2 rounded-lg border border-neutral-200 bg-white text-sm"
+              >
+                <option value="06:00">6:00 AM</option>
+                <option value="07:00">7:00 AM</option>
+                <option value="08:00">8:00 AM</option>
+                <option value="18:00">6:00 PM</option>
+                <option value="19:00">7:00 PM</option>
+                <option value="20:00">8:00 PM</option>
+                <option value="21:00">9:00 PM</option>
+              </select>
+            </div>
+          </Card>
+        </section>
+
+        {/* Kira's Tone */}
+        <section>
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            Kira's Personality
+          </h2>
+          <Card padding="none">
+            {toneOptions.map((option, index) => (
+              <button
+                key={option.value}
+                onClick={() => updateSettings({ preferredTone: option.value })}
+                className={`w-full flex items-center justify-between p-4 text-left ${
+                  index < toneOptions.length - 1 ? 'border-b border-neutral-100' : ''
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Palette className="w-5 h-5 text-neutral-400" />
+                  <div>
+                    <p className="font-medium text-neutral-800">{option.label}</p>
+                    <p className="text-sm text-neutral-500">{option.desc}</p>
+                  </div>
+                </div>
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                    user?.settings.preferredTone === option.value
+                      ? 'border-primary-500 bg-primary-500'
+                      : 'border-neutral-300'
+                  }`}
+                >
+                  {user?.settings.preferredTone === option.value && (
+                    <div className="w-2 h-2 bg-white rounded-full" />
+                  )}
+                </div>
+              </button>
+            ))}
+          </Card>
+        </section>
+
+        {/* About */}
+        <section>
+          <h2 className="text-sm font-medium text-neutral-500 uppercase tracking-wide mb-3">
+            About
+          </h2>
+          <Card className="p-4">
+            <div className="flex items-center gap-3 mb-3">
+              <Info className="w-5 h-5 text-neutral-400" />
+              <p className="font-medium text-neutral-800">Resolv</p>
+            </div>
+            <p className="text-sm text-neutral-500">
+              Your AI accountability partner for building lasting habits.
+              Version 1.0.0
+            </p>
+          </Card>
+        </section>
+
+        {/* Danger Zone */}
+        <section>
+          <h2 className="text-sm font-medium text-red-500 uppercase tracking-wide mb-3">
+            Danger Zone
+          </h2>
+          <Card className="p-4 border border-red-100">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Trash2 className="w-5 h-5 text-red-400" />
+                <div>
+                  <p className="font-medium text-neutral-800">Reset Everything</p>
+                  <p className="text-sm text-neutral-500">
+                    Delete all data and start fresh
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowResetConfirm(true)}
+                className="border-red-300 text-red-600 hover:bg-red-50"
+              >
+                Reset
+              </Button>
+            </div>
+          </Card>
+        </section>
+      </div>
+
+      {/* Reset Confirmation Modal */}
+      <Modal
+        isOpen={showResetConfirm}
+        onClose={() => setShowResetConfirm(false)}
+        title="Reset Everything?"
+        size="sm"
+      >
+        <div className="p-6">
+          <Kira state="concerned" size="sm" className="mx-auto mb-4" />
+          <p className="text-center text-neutral-600 mb-2">
+            This will delete all your goals, check-ins, and chat history.
+          </p>
+          <p className="text-center text-sm text-neutral-500 mb-6">
+            This action cannot be undone.
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => setShowResetConfirm(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleReset}
+              className="flex-1 bg-red-500 hover:bg-red-600"
+            >
+              Reset Everything
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  );
+}
