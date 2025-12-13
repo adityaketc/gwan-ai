@@ -44,7 +44,7 @@ export function useAI() {
           body: JSON.stringify({
             model: 'claude-sonnet-4-20250514',
             max_tokens: 300,
-            system: KIRA_SYSTEM_PROMPT,
+            system: GWAN_SYSTEM_PROMPT,
             messages: [
               {
                 role: 'user',
