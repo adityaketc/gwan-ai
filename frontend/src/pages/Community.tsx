@@ -175,7 +175,7 @@ export default function Community() {
       {/* Map */}
       {!isLoading && userLocation && (
         <CommunityMap
-          users={communityUsers}
+          users={displayedUsers}
           userProfile={userProfile}
           userLocation={userLocation}
           onUserClick={(userId) => selectUser(userId)}
