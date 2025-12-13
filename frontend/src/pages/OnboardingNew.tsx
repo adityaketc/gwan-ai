@@ -132,14 +132,16 @@ export default function OnboardingNew() {
         setMessages(updatedMessages);
       }
 
-      // Check if goal is ready
+      // Check if goal is ready - immediately end chat
       if (response.goal_ready && response.goal_data) {
         setGwanState('excited');
-        // Goal created - trigger completion
+        setIsLoading(true); // Lock input immediately
+        
+        // Show the message briefly, then complete
         setTimeout(async () => {
           await handleSaveGoal(response.goal_data);
           setIsComplete(true);
-        }, 800);
+        }, 1000);
       } else {
         setGwanState('playful');
       }
@@ -399,28 +401,30 @@ export default function OnboardingNew() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Input */}
-              <div className="border-t border-neutral-200 bg-white p-4">
-                <div className="max-w-3xl mx-auto flex gap-2">
-                  <textarea
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    placeholder="Type your message..."
-                    disabled={isLoading}
-                    rows={1}
-                    className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-50"
-                  />
-                  <Button
-                    onClick={handleChatSend}
-                    disabled={!chatInput.trim() || isLoading}
-                    size="lg"
-                    className="px-6"
-                  >
-                    {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                  </Button>
+              {/* Input - hidden when complete */}
+              {!isComplete && (
+                <div className="border-t border-neutral-200 bg-white p-4">
+                  <div className="max-w-3xl mx-auto flex gap-2">
+                    <textarea
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      placeholder="Type your message..."
+                      disabled={isLoading}
+                      rows={1}
+                      className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder:text-neutral-400 resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-50"
+                    />
+                    <Button
+                      onClick={handleChatSend}
+                      disabled={!chatInput.trim() || isLoading}
+                      size="lg"
+                      className="px-6"
+                    >
+                      {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                    </Button>
+                  </div>
                 </div>
-              </div>
+              )}
             </motion.div>
           )}
 
