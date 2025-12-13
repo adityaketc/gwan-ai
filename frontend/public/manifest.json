@@ -1,7 +1,7 @@
 {
-  "name": "Resolv",
-  "short_name": "Resolv",
-  "description": "Your AI accountability partner that actually gets you",
+  "name": "Gwan - Accountability Buddy",
+  "short_name": "Gwan",
+  "description": "Your AI-powered accountability partner that helps you build lasting habits. Track goals, maintain streaks, and get personalized support from Gwan.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFBF7",
