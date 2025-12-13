@@ -209,10 +209,10 @@ export default function OnboardingAI() {
                   </Card>
                 </div>
               ) : (
-                <Card className="p-3 bg-primary-500 text-white max-w-[80%]">
+                <div className="p-3 bg-primary-500 text-white max-w-[80%] rounded-2xl shadow-md">
                   <span className="text-xs opacity-70">[User {index}]</span>
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                </Card>
+                </div>
               )}
               </motion.div>
             );
