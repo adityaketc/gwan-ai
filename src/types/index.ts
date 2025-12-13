@@ -1,5 +1,5 @@
-// Kira's emotional states
-export type KiraState =
+// Gwan's emotional states
+export type GwanState =
   | 'excited'
   | 'proud'
   | 'concerned'
@@ -81,7 +81,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  kiraState?: KiraState;
+  gwanState?: GwanState;
 }
 
 // Patterns (AI-generated)
@@ -106,11 +106,11 @@ export type NotificationType =
   | 'recovery_nudge'
   | 'celebration';
 
-export interface KiraNotification {
+export interface GwanNotification {
   type: NotificationType;
   title: string;
   body: string;
-  kiraState: KiraState;
+  gwanState: GwanState;
   actionUrl?: string;
 }
 
