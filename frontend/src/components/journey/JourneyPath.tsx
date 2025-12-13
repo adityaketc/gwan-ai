@@ -32,6 +32,17 @@ export default function JourneyPath({
   goalTitle,
   goalEmoji,
 }: JourneyPathProps) {
+  // Safety check
+  if (!phases || phases.length === 0) {
+    return (
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="text-center py-8">
+          <p className="text-neutral-500">No journey phases available yet</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-4xl mx-auto">
       <div className="mb-6 text-center">
