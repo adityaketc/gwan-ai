@@ -101,6 +101,12 @@ export default function Community() {
     ? communityUsers.find((u) => u.id === selectedUserId) || null
     : null;
 
+  // Filter users based on cohort toggle
+  // For demo, mark first 5 users as cohort members
+  const displayedUsers = showCohortOnly 
+    ? communityUsers.filter((u, index) => index < 5) 
+    : communityUsers;
+
   // Handle location permission
   const handleEnableLocation = () => {
     setShowLocationPrompt(false);
