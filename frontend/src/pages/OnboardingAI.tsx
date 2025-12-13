@@ -177,6 +177,13 @@ export default function OnboardingAI() {
         </div>
       </header>
 
+      {/* Debug Info */}
+      <div className="px-4 py-2 bg-yellow-50 border-b text-xs">
+        <strong>Debug:</strong> Total messages: {messages.length} | 
+        User messages: {messages.filter(m => m.role === 'user').length} | 
+        Bot messages: {messages.filter(m => m.role === 'assistant').length}
+      </div>
+
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {console.log('🎨 Rendering messages:', messages)}
