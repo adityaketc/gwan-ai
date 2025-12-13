@@ -42,6 +42,8 @@ export default function Cohort() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isMatching, setIsMatching] = useState(false);
+  const [showCreatePost, setShowCreatePost] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | undefined>();
   const user = useUserStore((state) => state.user);
 
   useEffect(() => {
