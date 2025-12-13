@@ -4,7 +4,7 @@ import json
 from datetime import datetime, date
 
 class ResolveAPITester:
-    def __init__(self, base_url="https://habit-journey-29.preview.emergentagent.com"):
+    def __init__(self, base_url="https://squad-match-1.preview.emergentagent.com"):
         self.base_url = base_url
         self.session_token = None
         self.user_id = None

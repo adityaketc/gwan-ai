@@ -1,66 +1,75 @@
-<analysis>**original_problem_statement:** Initially, the user requested to rename the in-app character from kira to gwan. Subsequently, the user reported the preview was not working and requested it be fixed for the Emergent platform. This led to a major restructuring of the app from a standalone React project to a full-stack application. Following this, the user requested several features and bug fixes, including: fixing social media preview tags, integrating a real AI backend with an Anthropic key, fixing font inconsistencies, and implementing a full authentication system with data persistence in MongoDB. The user then provided a changelog to implement five major features: improved AI chat, a fixed login flow, AI-based onboarding, a voice-first venting screen, and a voice onboarding option. Currently, the user is reporting a blank screen on the preview.
+<analysis>**original_problem_statement:** The user initially requested to build Resolv, a hyper-personalized AI habit-building app with a Duolingo-style Adventure Path UI. However, the user has now provided a comprehensive new product vision via a detailed JSON document ().
+
+The new vision is to replace the individual Goals section with a Cohort system. This system will match users into small, hyper-local groups (7-10 people) who share similar goals. The UI for this section should feature an Instagram-style feed for cohort posts and a map view to see cohort members.
+
+**PRODUCT REQUIREMENTS:**
+1.  **New Navigation:** The main navigation order must be changed to: , ,  (the map view).
+2.  **Cohort Matching:** Implement the backend logic to match users into small, geographically-close cohorts based on their primary habit goal.
+3.  **Cohort UI:**
+    *   Create a Cohort page that displays an Instagram-like feed of posts from the user's cohort members.
+    *   This page should also offer a map-based view of the members.
+4.  **Data Schema:** The implementation should align with the existing database structure while incorporating the new concepts from the user's cohort system prompt.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The project is a full-stack application with a React/TypeScript frontend and a FastAPI/Python backend, using MongoDB for data storage. The agent has successfully implemented a complete user authentication system with Google Login, data persistence for user goals and progress, and integrated an Anthropic API key for AI-powered chat. Additionally, five major features from a user-provided changelog have been implemented: an AI health check, a Start Fresh option for users, conversational AI onboarding, a voice-first venting screen, and smart login redirects. However, the application is currently not loading due to a critical JavaScript error.
+The application is a functional React/FastAPI/MongoDB stack. The previous agent successfully redesigned the home page into the requested Adventure Path UI and fixed several critical, recurring frontend bugs related to data rendering ( object error and  error). The agent also implemented smaller UX improvements like pre-filling the user's name during onboarding and adding a logout button. The last action was acknowledging and preparing to plan the user's major new request for a cohort matching system.
 
 **Last working item**:
-*   **Last item agent was working:** Debugging a blank screen on the application preview. The agent identified the root cause from a user-provided console error: a failure to import the  type from .
-*   **Status:** IN PROGRESS
-*   **Agent Testing Done:** N (The agent's previous fix was unsuccessful).
-*   **Which testing method agent to use?** Frontend testing agent to verify the fix and check for any other console errors after the fix is applied.
-*   **User Testing Done:** Y (User confirmed the issue persists after the agent's last attempt).
+-   **Last item agent was working:** Analyzing the user's extensive new request to build a complete cohort matching system from scratch, as detailed in a large JSON specification. The agent's last action was to ask clarifying questions before starting implementation.
+-   **Status:** NOT STARTED
+-   **Agent Testing Done:** N/A
+-   **Which testing method agent to use?** This is a major new feature requiring a full implementation plan. Once implemented, it will need **both** the backend and frontend testing agents to verify the matching logic, API endpoints, and new UI components (feed and map).
+-   **User Testing Done:** N/A
 
 **All Pending/In progress Issue list**:
-*   **Issue 1:** The application shows a blank screen due to a JavaScript error. (P0 - HIGHEST PRIORITY)
-*   **Issue 2:** The user-provided Anthropic API key has insufficient funds. (P1)
+-   **Issue 1:** Implement the Cohort Matching System (P0 - HIGHEST PRIORITY)
+-   **Issue 2:** Refine Onboarding Chat Flow (P2 - Lower Priority)
 
 **Issues Detail:**
-*   **Issue 1:**
-    *   **Description:** The application fails to render, showing a blank screen. The user has confirmed the browser console shows the error: .
-    *   **Attempted fixes:** The agent attempted to fix this by explicitly adding  to the named export list at the bottom of . This did not resolve the issue.
-    *   **Next debug checklist:**
-        1.  Carefully view  to confirm the  declaration is present and syntactically correct.
-        2.  Vite/esbuild can sometimes be particular about . Try changing the declaration to  and see if that resolves the module resolution issue.
-        3.  If the above fails, there might be a file corruption or persistent caching issue (as seen with  earlier). The next step should be to **delete and recreate** the file  from the known-good content in the changelog.
-    *   **Why fix this issue?** This is a critical, blocking error that prevents the entire frontend from loading.
-    *   **Status:** IN PROGRESS
-    *   **Is recurring issue?** N
-    *   **Should Test frontend/backend/both after fix?** Frontend.
-    *   **Blocked on other issue:** No.
-*   **Issue 2:**
-    *   **Description:** The backend API returns a  error from Anthropic stating, .
-    *   **Attempted fixes:** None. This is a user-side billing issue.
-    *   **Next debug checklist:** After fixing the blank screen (Issue 1), the agent should inform the user that the AI chat functionality will remain broken until they add credits to their Anthropic API key. This is not a code bug.
-    *   **Why fix this issue?** To manage user expectations and clarify that the AI features, while coded correctly, are currently non-functional due to an external factor.
-    *   **Status:** BLOCKED (on user action)
-    *   **Is recurring issue?** N
-    *   **Should Test frontend/backend/both after fix?** Frontend.
-    *   **Blocked on other issue:** Yes, Issue 1.
+-   **Issue 1:**
+    -   **Description:** The user wants to replace the current Goals functionality with a comprehensive cohort matching system, as detailed in the  JSON document provided. This involves creating a new Cohort section in the app that shows a feed of posts from the user's matched group and a map view of its members. The navigation order should be updated to .
+    -   **Attempted fixes:** None. This is a new feature request.
+    -   **Next debug checklist:**
+        1.  Thoroughly analyze the user-provided JSON prompt to understand all components (AI agents, data generation, API server).
+        2.  **Clarify with the user:** Does the new system need to use Flask and Sarvam AI (as suggested in the prompt), or should the logic be adapted to the existing FastAPI and Anthropic stack?
+        3.  Propose a detailed implementation plan, breaking down the work into backend (data models, matching API) and frontend (new Cohort page, feed UI, map UI) tasks.
+        4.  Update the application's navigation structure.
+        5.  Implement the backend logic for creating and matching cohorts.
+        6.  Build the new frontend Cohort page.
+    -   **Why fix this issue and what will be achieved with the fix?** This is a fundamental pivot in the app's functionality from a solo tool to a social experience, directly requested by the user.
+    -   **Status:** NOT STARTED
+    -   **Is recurring issue?** N
+    -   **Should Test frontend/backend/both after fix?** Both
+    -   **Blocked on other issue:** No
+
+-   **Issue 2:**
+    -   **Description:** The user had previously reported that the onboarding chat flow felt unnatural or didn't always terminate correctly. While fixes were implemented, the flow hasn't been explicitly re-validated by the user.
+    -   **Next debug checklist:** After the cohort system is in place, perform an end-to-end test of the onboarding flow to ensure it's smooth and redirects correctly.
+    -   **Why fix this issue and what will be achieved with the fix?** A smooth onboarding is critical for user retention.
+    -   **Status:** USER VERIFICATION PENDING
+    -   **Is recurring issue?** Y
+    -   **Should Test frontend/backend/both after fix?** Frontend
+    -   **Blocked on other issue:** No
 
 **In progress Task List**:
-None. The current focus is entirely on fixing the critical bug causing the blank screen.
+None. Previous tasks were completed.
 
 **Upcoming and Future Tasks**
-All user-requested features have been implemented. No new tasks are pending.
+-   **Upcoming Tasks:**
+    -   **(P0) Implement Cohort Matching System:** The entire feature as described in the pending issue list. This is the new primary focus.
+-   **Future Tasks:**
+    -   **Plan Adaptation:** Allow users to chat with Gwan to adjust their plans mid-journey.
+    -   **Daily Check-in & Missed Day Recovery:** Implement notification and conversation flows for check-ins.
 
 **Completed work in this session**
-*   **Core Refactoring:**
-    *   Renamed character kira to gwan application-wide.
-    *   Restructured project from a standalone React app to a full-stack application (React + FastAPI).
-    *   Updated HTML meta tags for social media sharing.
-    *   Standardized app fonts to DM Sans.
-*   **Authentication & Data:**
-    *   Implemented Google OAuth login and a full backend authentication system.
-    *   Created MongoDB models and API endpoints for users, goals, check-ins, and posts.
-    *   Implemented data persistence, so user onboarding is a one-time process.
-*   **Feature Implementation (from changelog):**
-    *   Added an AI health check endpoint and improved chat error handling.
-    *   Added a Start Fresh option to reset user data.
-    *   Created a new AI-driven conversational onboarding flow.
-    *   Built a new voice-first Venting feature using the Web Speech API.
-    *   Added voice input as an option for the new onboarding flow.
+-   **UI Redesign:** Implemented the Duolingo-style Adventure Path home page in .
+-   **Critical Bug Fix (Streak Object):** Resolved a recurring app crash () by implementing defensive coding and type guards ( helper) across all components rendering user streak data (, , , etc.).
+-   **Critical Bug Fix (Data Structure):** Fixed a  error by adding safety checks for array properties in .
+-   **Feature (Personalized Tasks):** Created a  function in  to provide varied and motivational daily tasks.
+-   **Feature (Onboarding Transition):** Added a Building your plan... loading screen in  between AI chat completion and redirection to the home page.
+-   **Feature (Prefill User Name):** The user's name is now pre-filled from their Google login data during onboarding.
+-   **Feature (Logout Functionality):** Replaced the Reset Everything button in  with a Logout button that logs the user out.
 
 **Earlier issues found/mentioned but not fixed**
 None.
@@ -72,89 +81,72 @@ N/A
 
 
 **Key Technical Concepts**
-*   **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Framer Motion, Web Speech API.
-*   **Backend:** FastAPI, Python, Motor (async MongoDB driver), python-jose (JWT).
-*   **Database:** MongoDB.
-*   **Authentication:** Google OAuth2 with a JWT-based session management system.
+-   **Frontend:** React, TypeScript, Vite, Tailwind CSS, Zustand, Framer Motion.
+-   **Backend:** FastAPI, Python, Motor (async MongoDB driver).
+-   **AI:** Anthropic Claude Sonnet.
+-   **Key Principle:** Defensive frontend programming to handle potentially inconsistent or missing data from the backend/state.
+-   **Upcoming:** Cohort matching, user clustering, recommendation systems.
 
 **key DB schema**
-*   **users:** 
-*   **goals:** 
-*   **checkins:** 
-*   **posts:** 
+-   **goals:** 
+-   **users:** 
+-   **Note:** The new Cohort System will require significant additions to this schema, including tables/collections for  and  on the user object.
 
 **changes in tech stack**
-The project was migrated from a simple standalone React application to a full-stack architecture using a FastAPI backend.
+-   The user's prompt for the new cohort system suggests using **Flask** and **Sarvam AI**. This is a potential deviation from the current **FastAPI** and **Anthropic** stack and must be clarified with the user before implementation.
 
 **All files of reference**
-*   **/app/frontend/src/services/voice/voiceService.ts**: The source of the current critical error.
-*   **/app/frontend/src/hooks/useVoice.ts**: The file where the import error occurs.
-*   **/app/backend/server.py**: Main backend application file.
-*   **/app/frontend/src/App.tsx**: Main frontend router and application entry point.
+-   **CRITICAL:** The user's JSON prompt from message #427 is the new primary source of requirements.
+-    (Recently redesigned home page)
+-    (The new home page UI component)
+-    (Contains new onboarding features)
+-    (Contains new logout feature)
+-   Files modified for the streak bug fix: , , , , .
 
 **Areas that need refactoring**:
-N/A
+-   The old, deprecated onboarding components (, etc.) can be deleted.
+-   The implementation of the cohort system will be a major refactoring of the app's core purpose.
 
 **key api endpoints**
-*   : Initiates Google Login.
-*   : Fetches current user profile.
-*   : Handles AI chat requests.
-*   : Handles AI venting session requests.
-*   : Handles AI conversational onboarding.
-*   CRUD endpoints for , , .
+-   
+-   
+-   
+-   **Upcoming:** The cohort system may introduce new endpoints like  and others for managing cohort data and feeds.
 
 **Critical Info for New Agent**
-*   **Your top priority is to fix the blank screen.** The error is . The previous agent's fix of adding an explicit export did not work. Re-examine the  file for subtle syntax issues or try recreating the file entirely, as a similar caching issue occurred earlier in the session.
-*   Be aware that even after the UI is fixed, the AI chat features will fail with a  error because the user's Anthropic API key has insufficient credits. This is a user-side issue, not a code bug.
+-   **MAJOR PIVOT:** The project's direction has completely shifted. Your primary task is to implement the **Cohort Matching System** as detailed in the user's extensive JSON prompt (message #427). The previous Adventure Path work is complete but will be backgrounded by this new feature.
+-   **CLARIFY TECH STACK:** The user's prompt mentions **Flask** and **Sarvam AI**. The current stack is FastAPI and Anthropic. You MUST confirm with the user whether to introduce these new technologies or adapt the proposed logic to the existing stack. This is a critical decision.
+-   **DEFENSIVE CODING:** The previous agent spent significant effort fixing runtime crashes caused by unexpected data shapes (the  object) and missing data (). Continue this practice of writing robust, defensive frontend code that validates data before rendering.
+-   **NEW NAVIGATION:** The user explicitly requested a new navigation order: , ,  (map). This should be part of the initial implementation.
 
 **documents created in this job**
-*   
-*   
-*   
-*   And others documenting setup and fixes.
+None.
 
 **Last 10 User Messages and any pending user messages**
-The last several user messages are reports of the application preview showing a blank screen. The user grew increasingly frustrated, asking the agent to think deeply and go deep. The user then helpfully provided the exact console error message, which is the key to solving the current problem. The last message confirms the agent's previous fix did not work.
+-   User reported  error. (Resolved)
+-   User reported  error. (Resolved)
+-   User requested personalized text for daily tasks. (Completed)
+-   User requested a plan is getting built transition screen after onboarding chat. (Completed)
+-   User requested to pre-fill name from Google login during onboarding. (Completed)
+-   User requested to change the Reset button to a Logout button in settings. (Completed)
+-   **PENDING:** User provided a massive, detailed JSON prompt outlining a complete Cohort Matching System and asked for it to be implemented, replacing the current Goals section.
 
 **Project Health Check:**
-*   **Broken:** The entire frontend is non-functional and displays a blank screen due to a critical JavaScript runtime error.
-*   **Mocked:** None.
+-   **Broken:** None. The application is stable after recent bug fixes.
+-   **Mocked:** None.
 
 **3rd Party Integrations**
-*   **Anthropic Claude Sonnet 4:** For all AI features. Requires a User API Key. **(Note: Key has insufficient credits).**
-*   **Google OAuth:** For user authentication.
-*   **Google Fonts:** For UI typography.
+-   **Anthropic Claude Sonnet 4.5:** Currently used for all AI features.
+-   **Sarvam AI:** Proposed by the user in the new cohort system prompt. Needs confirmation before integration.
 
 **Testing status**
-*   **Testing agent used after significant changes:** NO
-*   **Troubleshoot agent used after agent stuck in loop:** NO
-*   **Test files created:** None.
-*   **Known regressions:** The entire frontend UI is not rendering.
+-   **Testing agent used after significant changes:** YES, the frontend testing agent was used to verify the new home page UI.
+-   **Troubleshoot agent used after agent stuck in loop:** NO
+-   **Test files created:** None.
+-   **Known regressions:** None.
 
 **Credentials to test flow:**
-N/A. Authentication is through Google OAuth. Test users can be created by running the 🌱 Starting database seeding...
-  Clearing existing data...
-  Creating demo users...
-    Created 3 users
-  Creating goals...
-    Created 12 goals
-  Creating check-ins...
-    Created 110 check-ins
-  Creating posts...
-    Created 10 posts
-
-✅ Database seeding completed!
-
-📊 Summary:
-   - 3 demo users
-   - 12 goals
-   - 110 check-ins
-   - 10 community posts
-
-💡 Demo users:
-   - Alex Johnson (alex.demo@example.com)
-   - Sarah Chen (sarah.demo@example.com)
-   - Mike Rodriguez (mike.demo@example.com) script.
+N/A
 
 **What agent forgot to execute**
-The agent's previous attempt to fix the  export error was ineffective. A more robust solution is needed, such as recreating the problematic file to clear any potential caching or corruption issues, which was a successful strategy for a similar problem earlier.</analysis>
+The agent has successfully completed all user requests from the current session. The next step is to address the large, new feature request for the cohort system.</analysis>
