@@ -532,12 +532,21 @@ export default function OnboardingNew() {
               className="w-full h-full flex flex-col"
             >
               {/* Chat Header */}
-              <div className="flex items-center justify-center gap-2 px-4 py-4 border-b bg-white">
-                <Gwan state="playful" size="xs" noAnimation />
-                <div>
-                  <h1 className="font-semibold text-neutral-900">Refining with Gwan</h1>
-                  <p className="text-xs text-neutral-500">Let's make your goal amazing</p>
+              <div className="flex items-center justify-between px-4 py-4 border-b bg-white">
+                <div className="flex items-center gap-2">
+                  <Gwan state="playful" size="xs" noAnimation />
+                  <div>
+                    <h1 className="font-semibold text-neutral-900">Refining with Gwan</h1>
+                    <p className="text-xs text-neutral-500">Let's make your goal amazing</p>
+                  </div>
                 </div>
+                <button 
+                  onClick={() => setShowLogoutModal(true)}
+                  className="p-2 rounded-full hover:bg-neutral-100 transition-colors"
+                  title="Logout"
+                >
+                  <LogOut className="w-4 h-4 text-neutral-600" />
+                </button>
               </div>
 
               {/* Messages */}
