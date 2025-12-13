@@ -8,6 +8,7 @@ import { GoalCard } from '../components/goals';
 import { DailyCheckin } from '../components/checkin';
 import { StreakCalendar } from '../components/insights';
 import { JourneyPath, WeekView } from '../components/journey';
+import AdventureHome from '../components/journey/AdventureHome';
 import { Card, Button } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
@@ -126,63 +127,50 @@ export default function Home() {
           </div>
         </Card>
 
-        {/* View Toggle */}
-        {hasJourneyGoals && (
-          <div className="flex gap-2 mb-4">
-            <Button
-              variant={viewMode === 'list' ? 'primary' : 'outline'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-              className="flex items-center gap-2"
-            >
-              <List className="w-4 h-4" />
-              List
-            </Button>
-            <Button
-              variant={viewMode === 'journey' ? 'primary' : 'outline'}
-              size="sm"
-              onClick={() => setViewMode('journey')}
-              className="flex items-center gap-2"
-            >
-              <Map className="w-4 h-4" />
-              Journey
-            </Button>
-          </div>
-        )}
-
-        {/* Journey View */}
-        {viewMode === 'journey' && hasJourneyGoals ? (
-          <section className="space-y-6">
+        {/* Adventure Journey View */}
+        {hasJourneyGoals ? (
+          <section>
             {goals
               .filter(g => g.phases && g.phases.length > 0)
-              .map(goal => (
-                <div key={goal.id}>
-                  <JourneyPath
-                    phases={goal.phases || []}
-                    currentPhaseIndex={goal.current_phase_index || 0}
-                    currentWeekIndex={goal.current_week_index || 0}
+              .map(goal => {
+                // Generate mock daily tasks for demo
+                const currentPhase = goal.phases?.[goal.current_phase_index || 0];
+                const days = Array.from({ length: 21 }, (_, i) => ({
+                  day: i + 1,
+                  date: new Date(Date.now() + i * 86400000).toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    month: 'short', 
+                    day: 'numeric' 
+                  }),
+                  task: i < 7 
+                    ? '20-min easy run' 
+                    : i < 14 
+                    ? '30-min steady pace' 
+                    : '40-min progression run',
+                  status: i < 3 ? 'completed' : i === 3 ? 'current' : 'locked',
+                  isWeekStart: i % 7 === 0,
+                  weekTheme: i === 0 
+                    ? 'Week 1: Getting Started' 
+                    : i === 7 
+                    ? 'Week 2: Building Momentum' 
+                    : i === 14 
+                    ? 'Week 3: Pushing Further' 
+                    : undefined,
+                } as any));
+
+                return (
+                  <AdventureHome
+                    key={goal.id}
                     goalTitle={goal.name}
                     goalEmoji={goal.emoji}
+                    currentPhase={currentPhase?.name || 'Foundation'}
+                    currentWeek={1}
+                    totalWeeks={12}
+                    days={days}
+                    streak={getStreak(goal.id)}
                   />
-                  
-                  {/* Current Week Detail */}
-                  {goal.phases && goal.phases[goal.current_phase_index || 0] && (
-                    <div className="mt-4">
-                      <h3 className="text-lg font-semibold mb-3">This Week</h3>
-                      {goal.phases[goal.current_phase_index || 0].weeks && 
-                       goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0] && (
-                        <WeekView
-                          weekNumber={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].week_number}
-                          theme={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].theme}
-                          days={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].days}
-                          isLocked={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].is_locked}
-                          completionRate={goal.phases[goal.current_phase_index || 0].weeks![goal.current_week_index || 0].completion_rate}
-                        />
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
           </section>
         ) : (
           /* List View */
