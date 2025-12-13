@@ -456,6 +456,115 @@ async def cheer_post(
     return {"message": "Cheered!"}
 
 # ============================================
+# CHAT / AI ROUTES
+# ============================================
+
+@app.post("/api/chat/message")
+async def chat_message(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Send a message to Gwan AI and get response"""
+    body = await request.json()
+    user_message = body.get("message", "")
+    conversation_history = body.get("history", [])
+    
+    if not user_message:
+        raise HTTPException(status_code=400, detail="Message is required")
+    
+    # Get Anthropic API key
+    api_key = os.getenv("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    # Build context about user's goals and check-ins
+    goals = await db.goals.find(
+        {"user_id": current_user["user_id"], "isActive": True},
+        {"_id": 0}
+    ).to_list(length=20)
+    
+    # Get recent check-ins
+    from datetime import date, timedelta
+    recent_date = (date.today() - timedelta(days=7)).strftime("%Y-%m-%d")
+    recent_checkins = await db.checkins.find(
+        {
+            "user_id": current_user["user_id"],
+            "date": {"$gte": recent_date}
+        },
+        {"_id": 0}
+    ).to_list(length=100)
+    
+    # Build system prompt
+    system_prompt = f"""You are Gwan, an AI accountability partner - supportive, observant, and real. Your personality:
+- Warm but not overwhelming
+- Celebrate wins genuinely, no fake hype
+- When things slip, you're curious, not judgy
+- You notice patterns (good and tough ones)
+- Keep responses concise and conversational
+- Use emojis sparingly and naturally
+
+Current user context:
+- Name: {current_user.get('name', 'there')}
+- Active goals: {len(goals)}
+- Goals: {', '.join([f"{g['emoji']} {g['name']}" for g in goals[:5]])}
+- Recent check-ins: {len(recent_checkins)} in the last 7 days
+
+Respond as Gwan, keeping in mind their current progress and goals."""
+    
+    # Build conversation messages
+    messages = []
+    for msg in conversation_history[-10:]:  # Last 10 messages for context
+        messages.append({
+            "role": msg.get("role", "user"),
+            "content": msg.get("content", "")
+        })
+    
+    # Add current message
+    messages.append({
+        "role": "user",
+        "content": user_message
+    })
+    
+    # Call Anthropic API
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={
+                    "x-api-key": api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                json={
+                    "model": "claude-sonnet-4-20250514",
+                    "max_tokens": 300,
+                    "system": system_prompt,
+                    "messages": messages
+                },
+                timeout=30.0
+            )
+            
+            if response.status_code != 200:
+                error_detail = response.json().get("error", {}).get("message", "AI request failed")
+                raise HTTPException(status_code=response.status_code, detail=error_detail)
+            
+            result = response.json()
+            ai_response = result.get("content", [{}])[0].get("text", "")
+            
+            return {
+                "response": ai_response,
+                "model": "claude-sonnet-4",
+                "gwanState": "playful"  # Could be dynamic based on conversation
+            }
+    
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="AI service timeout")
+    except Exception as e:
+        print(f"AI Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
+
+# ============================================
 # HEALTH CHECK
 # ============================================
 
