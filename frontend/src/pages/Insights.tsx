@@ -6,6 +6,15 @@ import { Gwan } from '../components/mascot';
 import { StreakCalendar, PatternCard, samplePatterns } from '../components/insights';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
+import type { Streak } from '../types';
+
+// Helper to safely get streak values
+function safeStreak(streak: Streak | null | undefined): Streak {
+  if (!streak || typeof streak !== 'object') {
+    return { goalId: '', currentStreak: 0, longestStreak: 0, lastCompletedDate: '' };
+  }
+  return streak;
+}
 
 export default function Insights() {
   const allGoals = useGoalStore((state) => state.goals);
@@ -16,9 +25,9 @@ export default function Insights() {
   // Calculate stats
   const stats = useMemo(() => {
     const totalCheckins = checkins.filter((c) => c.completed).length;
-    const streaks = goals.map((g) => getStreak(g.id));
-    const bestStreak = Math.max(...streaks.map((s) => s.currentStreak), 0);
-    const longestEver = Math.max(...streaks.map((s) => s.longestStreak), 0);
+    const streaks = goals.map((g) => safeStreak(getStreak(g.id)));
+    const bestStreak = Math.max(...streaks.map((s) => s.currentStreak || 0), 0);
+    const longestEver = Math.max(...streaks.map((s) => s.longestStreak || 0), 0);
     const completionRate =
       checkins.length > 0
         ? Math.round((checkins.filter((c) => c.completed).length / checkins.length) * 100)
@@ -31,7 +40,7 @@ export default function Insights() {
   const goalStreaks = useMemo(() => {
     return goals.map((goal) => ({
       goal,
-      streak: getStreak(goal.id),
+      streak: safeStreak(getStreak(goal.id)),
     }));
   }, [goals, getStreak]);
 
