@@ -268,7 +268,7 @@ Start with a warm, curious question if this is the beginning. If conversation is
                     "content-type": "application/json",
                 },
                 json={
-                    "model": "claude-sonnet-4-20250514",
+                    "model": "claude-sonnet-4-5",
                     "max_tokens": 500,
                     "system": system_prompt,
                     "messages": messages
