@@ -123,11 +123,11 @@ export default function DailyCheckin({
             <h2 className="text-xl font-display font-semibold text-neutral-900 flex items-center gap-2">
               <span>{goal.emoji}</span> {goal.name}
             </h2>
-            {streak.currentStreak > 0 && (
+            {currentStreakValue > 0 && (
               <div className="flex items-center gap-1 mt-1">
                 <Flame className="w-4 h-4 text-orange-500" />
                 <span className="text-sm text-orange-600 font-medium">
-                  {streak.currentStreak} day streak
+                  {currentStreakValue} day streak
                 </span>
               </div>
             )}
