@@ -72,6 +72,7 @@ export interface Phase {
 // Goals
 export interface Goal {
   id: string;
+  goal_id?: string; // Backend may return this
   userId: string;
   name: string;
   description: string;
