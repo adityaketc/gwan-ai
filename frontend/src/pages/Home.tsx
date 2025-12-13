@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Flame } from 'lucide-react';
@@ -16,12 +16,18 @@ import type { Goal, GwanState } from '../types';
 export default function Home() {
   const navigate = useNavigate();
   const user = useUserStore((state) => state.user);
+  const fetchGoals = useGoalStore((state) => state.fetchGoals);
   // Get the raw goals array and filter in useMemo to avoid creating new arrays on each render
   const allGoals = useGoalStore((state) => state.goals);
   const goals = useMemo(() => allGoals.filter((g) => g.isActive), [allGoals]);
   const checkins = useCheckinStore((state) => state.checkins);
   const hasCheckedInToday = useCheckinStore((state) => state.hasCheckedInToday);
   const getStreak = useCheckinStore((state) => state.getStreak);
+
+  // Fetch goals on mount
+  useEffect(() => {
+    fetchGoals();
+  }, [fetchGoals]);
 
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [showCheckin, setShowCheckin] = useState(false);
