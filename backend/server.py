@@ -7,6 +7,10 @@ import os
 import uuid
 import httpx
 from dateutil import parser
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 from database import Database, get_database
 from models import (
