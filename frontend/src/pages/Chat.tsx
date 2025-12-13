@@ -89,13 +89,19 @@ export default function Chat() {
         >
           <ArrowLeft className="w-5 h-5 text-neutral-600" />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-1">
           <span className="text-xl">🦊</span>
           <div>
             <h1 className="font-medium text-neutral-900">Chat with Gwan</h1>
             <p className="text-xs text-neutral-500">Your accountability partner</p>
           </div>
         </div>
+        {aiStatus === 'not_configured' && (
+          <div className="flex items-center gap-1 px-2 py-1 bg-amber-50 text-amber-700 rounded-full text-xs">
+            <AlertCircle className="w-3 h-3" />
+            <span>AI offline</span>
+          </div>
+        )}
       </header>
 
       {/* Chat Interface */}
