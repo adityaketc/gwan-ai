@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout';
-import { Onboarding, Home, Goals, Chat, Insights, Settings, Community } from './pages';
+import { Onboarding, Home, Goals, Chat, Vent, Insights, Settings, Community } from './pages';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
 import ProtectedRoute from './components/auth/ProtectedRoute';
