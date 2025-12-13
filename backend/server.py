@@ -254,9 +254,10 @@ CURRENT CONVERSATION STATE: {current_state.value}
 {state_guidance}
 
 CRITICAL RULES - CONVERSATION LENGTH:
-- Maximum 4 user messages total
-- After 3 user messages, you MUST create the goal
-- Don't ask for perfect information
+- Aim for 3-5 exchanges
+- When you present a plan, IMMEDIATELY include the goal JSON
+- Don't ask "does this sound good?" or continue chatting after presenting the plan
+- Maximum 10 exchanges (safety cutoff)
 
 REQUIRED INFORMATION (minimum):
 1. What they want to achieve
@@ -328,10 +329,24 @@ Milestone: Navigate Spain independently
 {{"action": "save_goal", "data": {{"name": "Learn Spanish for travel", "description": "Conversational Spanish for Spain trip with 30min daily practice", "emoji": "🇪🇸", "frequency": "daily", "estimated_weeks": 24}}}}
 ---END_GOAL---"
 
-REMEMBER: After 3 user messages, you MUST output the goal JSON. No exceptions."""
+CRITICAL: When you present a plan with phases, include the goal JSON IN THE SAME MESSAGE. Don't wait for confirmation.
 
-    # HARD CUTOFF: Force goal creation after 3 user messages
-    if user_message_count >= 3:
+Example:
+"Here's your 12-week plan:
+Phase 1: Foundation...
+Phase 2: Growth...
+Phase 3: Mastery...
+
+Let's do this! 💪
+
+---GOAL_READY---
+{{goal json}}
+---END_GOAL---"
+
+Do NOT say "Does this work?" or "Ready to start?" after the plan. The plan presentation IS the final message."""
+
+    # HARD CUTOFF: Force goal creation after 10 user messages (safety net)
+    if user_message_count >= 10:
         print(f"⚠️ HARD CUTOFF: Forcing goal creation after {user_message_count} messages")
         
         # Extract goal from conversation
