@@ -138,7 +138,10 @@ def create_simple_goal_structure(
             "milestone": {
                 "title": template["milestone_title"],
                 "description": f"Complete {template['name']} phase",
-                "is_completed": False
+                "is_completed": False,
+                "target_metric": None,
+                "completed_at": None,
+                "result": None
             },
             "is_locked": idx > 0,  # Only first phase unlocked
             "is_completed": False,
