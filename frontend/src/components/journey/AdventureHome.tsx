@@ -42,18 +42,127 @@ function getActiveDayInfo(goal: Goal) {
   };
 }
 
+// Motivational task templates based on progress
+function getPersonalizedTask(goalName: string, dayNumber: number, totalDays: number): string {
+  const progress = dayNumber / totalDays;
+  const dayOfWeek = (dayNumber - 1) % 7;
+  
+  // Extract goal type keywords
+  const goalLower = goalName.toLowerCase();
+  const isRunning = goalLower.includes('run') || goalLower.includes('5k') || goalLower.includes('couch');
+  const isReading = goalLower.includes('read') || goalLower.includes('book');
+  const isFitness = goalLower.includes('gym') || goalLower.includes('workout') || goalLower.includes('exercise') || goalLower.includes('fitness');
+  const isMeditation = goalLower.includes('meditat') || goalLower.includes('mindful');
+  const isLearning = goalLower.includes('learn') || goalLower.includes('study') || goalLower.includes('course');
+  const isWriting = goalLower.includes('writ') || goalLower.includes('journal');
+  
+  // Week-based progression
+  const weekNumber = Math.floor((dayNumber - 1) / 7) + 1;
+  
+  if (isRunning) {
+    const runningTasks = [
+      // Week 1 - Foundation
+      ['🚶 Start with a 15-min brisk walk to warm up', '🏃 Walk 5 min, jog 1 min - repeat 3x', '🧘 Active recovery: gentle stretching', '🏃 Walk 4 min, jog 2 min - repeat 3x', '🚶 20-min power walk', '🏃 Walk 3 min, jog 2 min - repeat 4x', '😴 Rest day - hydrate well!'],
+      // Week 2 - Building
+      ['🏃 Walk 2 min, jog 3 min - repeat 4x', '🧘 Dynamic stretches + core work', '🏃 Walk 2 min, jog 4 min - repeat 3x', '🚶 25-min brisk walk + hill work', '🏃 Walk 1 min, jog 4 min - repeat 4x', '🧘 Recovery: foam rolling + stretch', '😴 Rest day - you\'ve earned it!'],
+      // Week 3+ - Progress
+      ['🏃 Jog 5 min, walk 1 min - repeat 4x', '💪 Cross-training: swimming or cycling', '🏃 Continuous 15-min jog at easy pace', '🧘 Yoga for runners: hip openers', '🏃 Jog 8 min, walk 2 min - repeat 2x', '🏃 Continuous 20-min jog', '😴 Rest and celebrate progress!'],
+    ];
+    const weekIdx = Math.min(weekNumber - 1, runningTasks.length - 1);
+    return runningTasks[weekIdx][dayOfWeek];
+  }
+  
+  if (isReading) {
+    const pages = 10 + Math.floor(progress * 15);
+    const readingTasks = [
+      `📖 Read ${pages} pages - find a cozy spot`,
+      `📚 Read ${pages} pages - take notes on key ideas`,
+      `🎧 Try audiobook for ${15 + weekNumber * 5} minutes`,
+      `📖 Read ${pages} pages - discuss with a friend`,
+      `✍️ Write a short reflection on what you read`,
+      `📚 Read ${pages + 5} pages - challenge yourself!`,
+      `📖 Free reading - explore a new genre`,
+    ];
+    return readingTasks[dayOfWeek];
+  }
+  
+  if (isFitness) {
+    const fitnessTasks = [
+      ['💪 Full body warm-up: 20 jumping jacks + stretch', '🏋️ Upper body focus: push-ups & planks', '🧘 Active recovery: 20-min yoga', '🦵 Lower body: squats & lunges', '💪 Core workout: 15-min abs', '🏋️ Full body circuit training', '😴 Rest day - stay active with a walk'],
+      ['💪 HIIT: 20 min high intensity intervals', '🏋️ Push day: chest & shoulders', '🧘 Mobility work + foam rolling', '🦵 Pull day: back & biceps', '💪 Leg day: squats & deadlifts', '🏋️ Full body strength training', '😴 Active recovery - light stretching'],
+    ];
+    const weekIdx = weekNumber % 2;
+    return fitnessTasks[weekIdx][dayOfWeek];
+  }
+  
+  if (isMeditation) {
+    const minutes = 5 + Math.floor(progress * 15);
+    const meditationTasks = [
+      `🧘 ${minutes}-min breathing meditation`,
+      `🌅 Morning mindfulness: ${minutes} min`,
+      `🎧 Guided meditation session`,
+      `🧘 Body scan meditation: ${minutes} min`,
+      `🌙 Evening gratitude practice`,
+      `🧘 Walking meditation outdoors`,
+      `😌 Reflective journaling + quiet time`,
+    ];
+    return meditationTasks[dayOfWeek];
+  }
+  
+  if (isLearning) {
+    const learningTasks = [
+      `📚 Study session: ${20 + weekNumber * 5} minutes focused learning`,
+      `✍️ Take notes & summarize key concepts`,
+      `🎯 Practice exercises or quizzes`,
+      `📖 Review yesterday's material + new content`,
+      `💡 Apply learning: work on a mini-project`,
+      `🗣️ Teach what you learned to someone`,
+      `📝 Weekly review: consolidate knowledge`,
+    ];
+    return learningTasks[dayOfWeek];
+  }
+  
+  if (isWriting) {
+    const words = 200 + Math.floor(progress * 300);
+    const writingTasks = [
+      `✍️ Free write ${words} words - no editing`,
+      `📝 Journal prompt: What are you grateful for?`,
+      `✍️ Write ${words} words on your project`,
+      `📝 Reflect on your progress this week`,
+      `✍️ Creative writing: ${words} words`,
+      `📝 Edit and refine yesterday's writing`,
+      `📖 Read inspiring content + plan next week`,
+    ];
+    return writingTasks[dayOfWeek];
+  }
+  
+  // Generic motivational tasks
+  const genericTasks = [
+    `🎯 Day ${dayNumber}: Take one focused step toward ${goalName}`,
+    `💪 Day ${dayNumber}: Build momentum - 25 min focused session`,
+    `🌟 Day ${dayNumber}: Mid-week push - you're doing great!`,
+    `🎯 Day ${dayNumber}: Quality practice makes progress`,
+    `💪 Day ${dayNumber}: Push through - the weekend is near!`,
+    `🌟 Day ${dayNumber}: End the week strong!`,
+    `😌 Day ${dayNumber}: Reflect on your wins this week`,
+  ];
+  return genericTasks[dayOfWeek];
+}
+
 // Generate display days from goal phases
 function generateDaysFromGoal(goal: Goal): DayNode[] {
+  const totalDays = (goal.estimated_weeks || 12) * 7;
+  
   if (!goal.phases || !Array.isArray(goal.phases) || goal.phases.length === 0) {
-    // Fallback: generate mock days based on goal description
-    return Array.from({ length: 21 }, (_, i) => ({
+    // Generate personalized days based on goal name
+    return Array.from({ length: Math.min(21, totalDays) }, (_, i) => ({
       day: i + 1,
       date: new Date(Date.now() + i * 86400000).toLocaleDateString('en-US', { 
         weekday: 'short', 
         month: 'short', 
         day: 'numeric' 
       }),
-      task: goal.description || 'Complete your daily task',
+      task: getPersonalizedTask(goal.name, i + 1, totalDays),
       status: (i < 3 ? 'completed' : i === 3 ? 'current' : 'locked') as 'completed' | 'current' | 'locked',
       isWeekStart: i % 7 === 0,
       weekTheme: i === 0 ? 'Week 1: Getting Started' : i === 7 ? 'Week 2: Building Momentum' : i === 14 ? 'Week 3: Pushing Further' : undefined,
@@ -75,6 +184,9 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
       
       weekDays.forEach((day, dayIdx) => {
         const isWeekStart = dayIdx === 0;
+        // Use personalized task if backend didn't provide specific task
+        const taskText = day.task?.title || day.task?.description || getPersonalizedTask(goal.name, dayCounter + 1, totalDays);
+        
         days.push({
           day: dayCounter + 1,
           date: day.date || new Date(Date.now() + dayCounter * 86400000).toLocaleDateString('en-US', { 
@@ -82,7 +194,7 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
             month: 'short', 
             day: 'numeric' 
           }),
-          task: day.task?.title || day.task?.description || 'Complete your daily task',
+          task: taskText,
           status: day.status === 'completed' ? 'completed' : day.status === 'current' || day.status === 'pending' ? 'current' : 'locked',
           isWeekStart,
           weekTheme: isWeekStart ? `${week.theme || `Week ${week.week_number}`}` : undefined,
@@ -93,17 +205,17 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
     });
   });
   
-  // If no days generated, return default
+  // If no days generated, return personalized default
   if (days.length === 0) {
-    return Array.from({ length: 21 }, (_, i) => ({
+    return Array.from({ length: Math.min(21, totalDays) }, (_, i) => ({
       day: i + 1,
       date: new Date(Date.now() + i * 86400000).toLocaleDateString('en-US', { 
         weekday: 'short', 
         month: 'short', 
         day: 'numeric' 
       }),
-      task: goal.description || 'Complete your daily task',
-      status: i < 3 ? 'completed' : i === 3 ? 'current' : 'locked',
+      task: getPersonalizedTask(goal.name, i + 1, totalDays),
+      status: (i < 3 ? 'completed' : i === 3 ? 'current' : 'locked') as 'completed' | 'current' | 'locked',
       isWeekStart: i % 7 === 0,
       weekTheme: i === 0 ? 'Week 1: Getting Started' : i === 7 ? 'Week 2: Building Momentum' : i === 14 ? 'Week 3: Pushing Further' : undefined,
     }));
