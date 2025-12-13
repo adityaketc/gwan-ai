@@ -305,34 +305,36 @@ export default function Settings() {
         </div>
       </Modal>
 
-      {/* Reset Confirmation Modal */}
+      {/* Logout Confirmation Modal */}
       <Modal
-        isOpen={showResetConfirm}
-        onClose={() => setShowResetConfirm(false)}
-        title="Reset Everything?"
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        title="Logout?"
         size="sm"
       >
         <div className="p-6">
-          <Gwan state="concerned" size="sm" className="mx-auto mb-4" />
+          <Gwan state="playful" size="sm" className="mx-auto mb-4" />
           <p className="text-center text-neutral-600 mb-2">
-            This will delete all your goals, check-ins, and chat history.
+            Are you sure you want to logout?
           </p>
           <p className="text-center text-sm text-neutral-500 mb-6">
-            This action cannot be undone.
+            Your progress will be saved and waiting for you when you return!
           </p>
           <div className="flex gap-3">
             <Button
               variant="ghost"
-              onClick={() => setShowResetConfirm(false)}
+              onClick={() => setShowLogoutConfirm(false)}
               className="flex-1"
+              disabled={isLoading}
             >
               Cancel
             </Button>
             <Button
-              onClick={handleReset}
-              className="flex-1 bg-red-500 hover:bg-red-600"
+              onClick={handleLogout}
+              className="flex-1"
+              disabled={isLoading}
             >
-              Reset Everything
+              {isLoading ? 'Logging out...' : 'Logout'}
             </Button>
           </div>
         </div>
