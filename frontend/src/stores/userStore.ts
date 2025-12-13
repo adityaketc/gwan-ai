@@ -21,38 +21,48 @@ const defaultSettings: UserSettings = {
   eveningTime: 'normal',
 };
 
-export const useUserStore = create<UserState>()(
-  persist(
-    (set) => ({
-      user: null,
-      isLoading: false,
+export const useUserStore = create<UserState>()((set) => ({
+  user: null,
+  isLoading: false,
 
-      setUser: (user) => set({ user }),
+  setUser: (user) => set({ user }),
 
-      updateSettings: (settings) =>
-        set((state) => ({
-          user: state.user
-            ? {
-                ...state.user,
-                settings: { ...state.user.settings, ...settings },
-              }
-            : null,
-        })),
+  updateSettings: (settings) =>
+    set((state) => ({
+      user: state.user
+        ? {
+            ...state.user,
+            settings: { ...state.user.settings, ...settings },
+          }
+        : null,
+    })),
 
-      completeOnboarding: () =>
-        set((state) => ({
-          user: state.user
-            ? { ...state.user, onboardingComplete: true }
-            : null,
-        })),
-
-      reset: () => set({ user: null, isLoading: false }),
-    }),
-    {
-      name: 'resolv-user',
+  completeOnboarding: async () => {
+    try {
+      await authAPI.completeOnboarding();
+      set((state) => ({
+        user: state.user
+          ? { ...state.user, onboardingComplete: true }
+          : null,
+      }));
+    } catch (error) {
+      console.error('Failed to complete onboarding:', error);
+      throw error;
     }
-  )
-);
+  },
+
+  logout: async () => {
+    try {
+      await authAPI.logout();
+      set({ user: null, isLoading: false });
+      window.location.href = '/login';
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  },
+
+  reset: () => set({ user: null, isLoading: false }),
+}));
 
 // Helper to create a new user
 export function createUser(name: string, eveningTime: 'early' | 'normal' | 'late'): User {
