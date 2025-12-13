@@ -1,21 +1,467 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Depends, Response, Request, Cookie
 from fastapi.middleware.cors import CORSMiddleware
+from motor.motor_asyncio import AsyncIOMotorClient
+from typing import Optional, List
+from datetime import datetime, timezone, timedelta
 import os
+import uuid
+import httpx
+from dateutil import parser
 
-app = FastAPI()
+from database import Database, get_database
+from models import (
+    User, UserSettings, UserSession, Goal, GoalCreate, GoalUpdate,
+    Checkin, CheckinCreate, Streak, Post, PostCreate, SessionData
+)
+from auth import get_current_user, exchange_session_id
+
+app = FastAPI(title="Gwan API")
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify exact origins
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Database connection events
+@app.on_event("startup")
+async def startup_db_client():
+    Database.connect_db()
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    Database.close_db()
+
+# ============================================
+# AUTHENTICATION ROUTES
+# ============================================
+
+@app.post("/api/auth/session")
+async def create_session(
+    request: Request,
+    response: Response,
+    db=Depends(get_database)
+):
+    """Exchange session_id for user data and create session"""
+    body = await request.json()
+    session_id = body.get("session_id")
+    
+    if not session_id:
+        raise HTTPException(status_code=400, detail="session_id required")
+    
+    # Exchange session_id with Emergent Auth
+    auth_data = await exchange_session_id(session_id)
+    
+    # Create or update user
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    existing_user = await db.users.find_one({"email": auth_data["email"]}, {"_id": 0})
+    
+    if existing_user:
+        user_id = existing_user["user_id"]
+        # Update user info
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {
+                "name": auth_data["name"],
+                "picture": auth_data.get("picture")
+            }}
+        )
+    else:
+        # Create new user
+        new_user = {
+            "user_id": user_id,
+            "email": auth_data["email"],
+            "name": auth_data["name"],
+            "picture": auth_data.get("picture"),
+            "settings": {
+                "reminderTime": "19:00",
+                "timezone": "UTC",
+                "notificationsEnabled": False,
+                "preferredTone": "balanced",
+                "weekStartsOn": 1,
+                "eveningTime": "normal"
+            },
+            "onboardingComplete": False,
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.users.insert_one(new_user)
+    
+    # Create session
+    session_token = auth_data["session_token"]
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    
+    session = {
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    # Remove old sessions for this user
+    await db.user_sessions.delete_many({"user_id": user_id})
+    await db.user_sessions.insert_one(session)
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        max_age=7*24*60*60,
+        path="/",
+        secure=True,
+        httponly=True,
+        samesite="none"
+    )
+    
+    # Get full user data
+    user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    
+    return {"user": user_doc, "session_token": session_token}
+
+@app.get("/api/auth/me")
+async def get_me(current_user: dict = Depends(get_current_user)):
+    """Get current user info"""
+    return current_user
+
+@app.post("/api/auth/logout")
+async def logout(
+    response: Response,
+    session_token: Optional[str] = Cookie(None),
+    db=Depends(get_database)
+):
+    """Logout user and delete session"""
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(
+        key="session_token",
+        path="/",
+        secure=True,
+        httponly=True,
+        samesite="none"
+    )
+    
+    return {"message": "Logged out successfully"}
+
+@app.patch("/api/auth/onboarding")
+async def complete_onboarding(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Mark onboarding as complete"""
+    await db.users.update_one(
+        {"user_id": current_user["user_id"]},
+        {"$set": {"onboardingComplete": True}}
+    )
+    return {"message": "Onboarding completed"}
+
+# ============================================
+# GOAL ROUTES
+# ============================================
+
+@app.get("/api/goals", response_model=List[Goal])
+async def get_goals(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get all goals for current user"""
+    goals = await db.goals.find(
+        {"user_id": current_user["user_id"]},
+        {"_id": 0}
+    ).to_list(length=100)
+    return goals
+
+@app.post("/api/goals", response_model=Goal)
+async def create_goal(
+    goal_data: GoalCreate,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Create a new goal"""
+    goal = {
+        "goal_id": f"goal_{uuid.uuid4().hex[:12]}",
+        "user_id": current_user["user_id"],
+        **goal_data.dict(),
+        "isActive": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.goals.insert_one(goal)
+    return goal
+
+@app.get("/api/goals/{goal_id}", response_model=Goal)
+async def get_goal(
+    goal_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get a specific goal"""
+    goal = await db.goals.find_one(
+        {"goal_id": goal_id, "user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not goal:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    return goal
+
+@app.patch("/api/goals/{goal_id}", response_model=Goal)
+async def update_goal(
+    goal_id: str,
+    goal_update: GoalUpdate,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Update a goal"""
+    update_data = {k: v for k, v in goal_update.dict().items() if v is not None}
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No fields to update")
+    
+    result = await db.goals.update_one(
+        {"goal_id": goal_id, "user_id": current_user["user_id"]},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    goal = await db.goals.find_one(
+        {"goal_id": goal_id},
+        {"_id": 0}
+    )
+    
+    return goal
+
+@app.delete("/api/goals/{goal_id}")
+async def delete_goal(
+    goal_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Delete a goal"""
+    result = await db.goals.delete_one(
+        {"goal_id": goal_id, "user_id": current_user["user_id"]}
+    )
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    # Also delete associated check-ins
+    await db.checkins.delete_many({"goal_id": goal_id})
+    
+    return {"message": "Goal deleted successfully"}
+
+# ============================================
+# CHECKIN ROUTES
+# ============================================
+
+@app.get("/api/checkins", response_model=List[Checkin])
+async def get_checkins(
+    goal_id: Optional[str] = None,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get check-ins for current user"""
+    query = {"user_id": current_user["user_id"]}
+    if goal_id:
+        query["goal_id"] = goal_id
+    
+    checkins = await db.checkins.find(query, {"_id": 0}).to_list(length=1000)
+    return checkins
+
+@app.post("/api/checkins", response_model=Checkin)
+async def create_checkin(
+    checkin_data: CheckinCreate,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Create a check-in"""
+    # Verify goal exists and belongs to user
+    goal = await db.goals.find_one(
+        {"goal_id": checkin_data.goal_id, "user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not goal:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    # Check if check-in already exists for this date
+    existing = await db.checkins.find_one({
+        "goal_id": checkin_data.goal_id,
+        "user_id": current_user["user_id"],
+        "date": checkin_data.date
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Check-in already exists for this date")
+    
+    checkin = {
+        "checkin_id": f"checkin_{uuid.uuid4().hex[:12]}",
+        "user_id": current_user["user_id"],
+        **checkin_data.dict(),
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.checkins.insert_one(checkin)
+    return checkin
+
+@app.get("/api/goals/{goal_id}/streak", response_model=Streak)
+async def get_streak(
+    goal_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Calculate streak for a goal"""
+    from datetime import date, timedelta
+    from dateutil import parser as date_parser
+    
+    # Get all completed check-ins for this goal
+    checkins = await db.checkins.find(
+        {
+            "goal_id": goal_id,
+            "user_id": current_user["user_id"],
+            "completed": True
+        },
+        {"_id": 0}
+    ).sort("date", -1).to_list(length=1000)
+    
+    if not checkins:
+        return Streak(
+            goal_id=goal_id,
+            currentStreak=0,
+            longestStreak=0,
+            lastCompletedDate=""
+        )
+    
+    # Calculate current streak
+    current_streak = 0
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    
+    last_checkin_date = date_parser.parse(checkins[0]["date"]).date()
+    
+    if last_checkin_date == today or last_checkin_date == yesterday:
+        current_streak = 1
+        check_date = last_checkin_date - timedelta(days=1)
+        
+        for i in range(1, len(checkins)):
+            checkin_date = date_parser.parse(checkins[i]["date"]).date()
+            if checkin_date == check_date:
+                current_streak += 1
+                check_date -= timedelta(days=1)
+            else:
+                break
+    
+    # Calculate longest streak
+    longest_streak = 0
+    temp_streak = 1
+    
+    for i in range(1, len(checkins)):
+        prev_date = date_parser.parse(checkins[i-1]["date"]).date()
+        curr_date = date_parser.parse(checkins[i]["date"]).date()
+        diff = (prev_date - curr_date).days
+        
+        if diff == 1:
+            temp_streak += 1
+            longest_streak = max(longest_streak, temp_streak)
+        elif diff > 1:
+            temp_streak = 1
+    
+    longest_streak = max(longest_streak, current_streak, 1)
+    
+    return Streak(
+        goal_id=goal_id,
+        currentStreak=current_streak,
+        longestStreak=longest_streak,
+        lastCompletedDate=checkins[0]["date"]
+    )
+
+# ============================================
+# POST ROUTES (Community)
+# ============================================
+
+@app.get("/api/posts", response_model=List[Post])
+async def get_posts(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get all posts (community feed)"""
+    posts = await db.posts.find(
+        {},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(length=50)
+    return posts
+
+@app.post("/api/posts", response_model=Post)
+async def create_post(
+    post_data: PostCreate,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Create an achievement post"""
+    # Get goal info
+    goal = await db.goals.find_one(
+        {"goal_id": post_data.goal_id, "user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not goal:
+        raise HTTPException(status_code=404, detail="Goal not found")
+    
+    post = {
+        "post_id": f"post_{uuid.uuid4().hex[:12]}",
+        "user_id": current_user["user_id"],
+        "goal_id": post_data.goal_id,
+        "goal_name": goal["name"],
+        "goal_emoji": goal["emoji"],
+        "content": post_data.content,
+        "imageUrl": post_data.imageUrl,
+        "cheers": 0,
+        "cheeredBy": [],
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.posts.insert_one(post)
+    return post
+
+@app.post("/api/posts/{post_id}/cheer")
+async def cheer_post(
+    post_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Add a cheer to a post"""
+    post = await db.posts.find_one({"post_id": post_id}, {"_id": 0})
+    
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Check if already cheered
+    if current_user["user_id"] in post.get("cheeredBy", []):
+        raise HTTPException(status_code=400, detail="Already cheered this post")
+    
+    # Add cheer
+    await db.posts.update_one(
+        {"post_id": post_id},
+        {
+            "$inc": {"cheers": 1},
+            "$push": {"cheeredBy": current_user["user_id"]}
+        }
+    )
+    
+    return {"message": "Cheered!"}
+
+# ============================================
+# HEALTH CHECK
+# ============================================
+
 @app.get("/api/health")
 async def health_check():
-    return {"status": "healthy", "message": "Backend is running"}
+    return {"status": "healthy", "message": "Gwan API is running"}
 
 @app.get("/api")
 async def root():
