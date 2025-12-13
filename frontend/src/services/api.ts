@@ -161,3 +161,44 @@ export const onboardingAPI = {
     });
   },
 };
+
+// Cohort API
+export const cohortAPI = {
+  updateLocation: async (latitude: number, longitude: number) => {
+    return apiCall('/api/user/location', {
+      method: 'POST',
+      body: JSON.stringify({ latitude, longitude }),
+    });
+  },
+
+  matchToCohort: async () => {
+    return apiCall('/api/cohorts/match', {
+      method: 'POST',
+    });
+  },
+
+  getMyCohort: async () => {
+    return apiCall('/api/cohorts/my-cohort');
+  },
+
+  getCohortPosts: async (cohortId: string) => {
+    return apiCall(`/api/cohorts/${cohortId}/posts`);
+  },
+
+  createPost: async (cohortId: string, content: string, imageUrl?: string, postType?: string) => {
+    return apiCall(`/api/cohorts/${cohortId}/posts`, {
+      method: 'POST',
+      body: JSON.stringify({ content, image_url: imageUrl, post_type: postType }),
+    });
+  },
+
+  likePost: async (postId: string) => {
+    return apiCall(`/api/cohorts/posts/${postId}/like`, {
+      method: 'POST',
+    });
+  },
+
+  getNearbyCohorts: async () => {
+    return apiCall('/api/cohorts/nearby');
+  },
+};
