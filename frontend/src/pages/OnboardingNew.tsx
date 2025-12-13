@@ -299,6 +299,11 @@ export default function OnboardingNew() {
     try {
       console.log('💾 Saving goal with full data:', goalData);
       
+      // Show the building plan screen
+      const goalName = goalData.name || goalData.title || 'My Goal';
+      setPendingGoalName(goalName);
+      setShowBuildingScreen(true);
+      
       const getFrequency = () => {
         const freq = goalData.frequency?.toLowerCase();
         switch (freq) {
@@ -311,7 +316,7 @@ export default function OnboardingNew() {
       };
 
       const goal = {
-        name: goalData.name || goalData.title || 'My Goal',
+        name: goalName,
         description: goalData.description || '',
         emoji: goalData.emoji || '🎯',
         frequency: getFrequency(),
@@ -329,11 +334,13 @@ export default function OnboardingNew() {
       
       await completeOnboarding();
 
+      // Wait for building screen animation to complete (3.5 seconds)
       setTimeout(() => {
         navigate('/', { replace: true });
-      }, 2000);
+      }, 3500);
     } catch (error) {
       console.error('Failed to save goal:', error);
+      setShowBuildingScreen(false);
     }
   };
 
