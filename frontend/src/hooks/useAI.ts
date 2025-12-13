@@ -21,33 +21,69 @@ export function useAI() {
   const [error, setError] = useState<string | null>(null);
 
   const sendMessage = useCallback(
-    async (message: string, context: AIContext): Promise<string> => {
+    async (message: string, context: AIContext, history: any[] = []): Promise<string> => {
       setIsLoading(true);
       setError(null);
 
       try {
-        // Check for API key
-        const apiKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
+        // Call backend chat API
+        const response = await chatAPI.sendMessage(message, history);
+        setIsLoading(false);
+        return response.response;
+      } catch (err: any) {
+        console.error('AI Error:', err);
+        setError(err.message || 'Failed to get response');
+        setIsLoading(false);
+        
+        // Return contextual fallback on error
+        return getSmartFallback(message, context);
+      }
+    },
+    []
+  );
 
-        if (!apiKey) {
-          // Return contextual fallback if no API key
-          return getSmartFallback(message, context);
-        }
+  return {
+    sendMessage,
+    isLoading,
+    error,
+  };
+}
 
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-            'anthropic-dangerous-direct-browser-access': 'true',
-          },
-          body: JSON.stringify({
-            model: 'claude-sonnet-4-20250514',
-            max_tokens: 300,
-            system: GWAN_SYSTEM_PROMPT,
-            messages: [
-              {
+// Keep the smart fallback function for error cases
+function getSmartFallback(message: string, context: AIContext): string {
+  const lowerMessage = message.toLowerCase();
+
+  // Pattern matching for contextual responses
+  if (lowerMessage.includes('skip') || lowerMessage.includes('miss')) {
+    return `No judgment here, ${context.userName}. What got in the way? 🦊`;
+  }
+
+  if (lowerMessage.includes('streak') || lowerMessage.includes('days')) {
+    const bestStreak = Math.max(...Object.values(context.currentStreaks));
+    if (bestStreak > 0) {
+      return `Your best streak right now is ${bestStreak} days - that's real progress! Keep going! 🔥`;
+    }
+  }
+
+  if (lowerMessage.includes('help') || lowerMessage.includes('advice')) {
+    return "I've got you. What specific challenge are you facing? Let's break it down together.";
+  }
+
+  if (lowerMessage.includes('good') || lowerMessage.includes('great') || lowerMessage.includes('proud')) {
+    return `That's what I like to hear! ${context.userName}, you're building something real here. 🎉`;
+  }
+
+  if (lowerMessage.includes('tired') || lowerMessage.includes('hard') || lowerMessage.includes('difficult')) {
+    return "I hear you - it's tough sometimes. But you've shown up before and you can do it again. What's one small thing you could do today?";
+  }
+
+  // Default contextual response
+  if (context.activeGoals > 0) {
+    return `You've got ${context.activeGoals} goals in progress. Want to talk about any of them?`;
+  }
+
+  return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+}
                 role: 'user',
                 content: `${buildUserContext(context)}\n\nUser message: ${message}`,
               },
