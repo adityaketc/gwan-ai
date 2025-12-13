@@ -324,6 +324,25 @@ Include the goal JSON with your plan presentation.
                         goal_data = json.loads(match.group(1))
                         # Remove the JSON block from the response shown to user
                         clean_response = ai_response[:ai_response.find("---GOAL_READY---")].strip()
+                        
+                        # Enhance goal data with phase structure
+                        enhanced_goal = goal_data.get("data", {})
+                        
+                        # If no phases, create default structure
+                        if "phases" not in enhanced_goal:
+                            from models_extended import create_simple_goal_structure
+                            
+                            simple_goal = create_simple_goal_structure(
+                                goal_name=enhanced_goal.get("name", "My Goal"),
+                                description=enhanced_goal.get("description", ""),
+                                emoji=enhanced_goal.get("emoji", "🎯"),
+                                frequency=enhanced_goal.get("frequency", "daily"),
+                                user_id=current_user.get("user_id", ""),
+                                estimated_weeks=enhanced_goal.get("estimated_weeks", 12)
+                            )
+                            enhanced_goal.update(simple_goal)
+                        
+                        goal_data["data"] = enhanced_goal
                     except json.JSONDecodeError:
                         pass
 
