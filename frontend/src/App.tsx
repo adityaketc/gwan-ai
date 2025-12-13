@@ -67,6 +67,16 @@ function AppRouter() {
         }
       />
       <Route
+        path="/vent"
+        element={
+          <ProtectedRoute>
+            <OnboardingRoute>
+              <Vent />
+            </OnboardingRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/settings"
         element={
           <ProtectedRoute>
