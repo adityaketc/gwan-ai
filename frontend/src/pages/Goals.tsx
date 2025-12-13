@@ -6,6 +6,15 @@ import { Gwan, GwanSpeech } from '../components/mascot';
 import { useGoalStore, createGoalData, goalTemplates } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
 import { useUserStore } from '../stores/userStore';
+import type { Streak } from '../types';
+
+// Helper to safely get streak values
+function safeStreak(streak: Streak | null | undefined): Streak {
+  if (!streak || typeof streak !== 'object') {
+    return { goalId: '', currentStreak: 0, longestStreak: 0, lastCompletedDate: '' };
+  }
+  return streak;
+}
 
 export default function Goals() {
   const user = useUserStore((state) => state.user);
