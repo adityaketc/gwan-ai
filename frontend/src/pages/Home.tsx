@@ -90,7 +90,7 @@ export default function Home() {
     setShowCheckin(true);
   };
 
-  const handleTaskClick = (goalId: string, dayNumber: number) => {
+  const handleTaskClick = (goalId: string, _dayNumber: number) => {
     const goal = goals.find(g => g.id === goalId);
     if (goal) {
       setSelectedGoal(goal);
