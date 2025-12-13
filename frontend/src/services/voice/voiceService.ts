@@ -191,4 +191,3 @@ class VoiceService {
 
 export const voiceService = new VoiceService();
 export { VoiceService };
-export type { VoiceServiceConfig, VoiceState };
