@@ -323,40 +323,54 @@ export default function Cohort() {
                 </Button>
               </Card>
             ) : (
-              posts.map((post) => (
-                <Card key={post.post_id} className="p-4">
-                  {/* Post Header */}
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
-                      <span className="text-lg">🏃</span>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-neutral-900">{post.user_name}</h4>
-                      <p className="text-xs text-neutral-500">{formatTimeAgo(post.created_at)}</p>
-                    </div>
-                  </div>
+              posts.map((post) => {
+                const postTypeConfig = {
+                  checkin: { bg: 'bg-green-50', text: 'text-green-700', label: '✓ Check-in' },
+                  milestone: { bg: 'bg-orange-50', text: 'text-orange-700', label: '🏆 Milestone' },
+                  text: { bg: 'bg-blue-50', text: 'text-blue-700', label: '💭 Update' },
+                };
+                const config = postTypeConfig[post.post_type as keyof typeof postTypeConfig] || postTypeConfig.text;
 
-                  {/* Post Content */}
-                  <p className="text-neutral-800 mb-3">{post.content}</p>
+                return (
+                  <Card key={post.post_id} className="p-4">
+                    {/* Post Header */}
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                        <span className="text-lg">🏃</span>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-semibold text-neutral-900">{post.user_name}</h4>
+                          <span className={`px-2 py-0.5 rounded-full text-xs ${config.bg} ${config.text}`}>
+                            {config.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-neutral-500">{formatTimeAgo(post.created_at)}</p>
+                      </div>
+                    </div>
 
-                  {/* Post Actions */}
-                  <div className="flex items-center gap-4 pt-3 border-t">
-                    <button
-                      onClick={() => handleLikePost(post.post_id)}
-                      className="flex items-center gap-2 text-sm text-neutral-600 hover:text-red-500 transition-colors"
-                    >
-                      <Heart
-                        className={`w-5 h-5 ${
-                          post.likes.includes(user?.user_id || '')
-                            ? 'fill-red-500 text-red-500'
-                            : ''
-                        }`}
-                      />
-                      <span>{post.likes.length}</span>
-                    </button>
-                  </div>
-                </Card>
-              ))
+                    {/* Post Content */}
+                    <p className="text-neutral-800 mb-3">{post.content}</p>
+
+                    {/* Post Actions */}
+                    <div className="flex items-center gap-4 pt-3 border-t">
+                      <button
+                        onClick={() => handleLikePost(post.post_id)}
+                        className="flex items-center gap-2 text-sm text-neutral-600 hover:text-red-500 transition-colors"
+                      >
+                        <Heart
+                          className={`w-5 h-5 ${
+                            post.likes.includes(user?.user_id || '')
+                              ? 'fill-red-500 text-red-500'
+                              : ''
+                          }`}
+                        />
+                        <span>{post.likes.length}</span>
+                      </button>
+                    </div>
+                  </Card>
+                );
+              })
             )}
           </motion.div>
         )}
