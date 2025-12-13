@@ -297,13 +297,30 @@ export default function Cohort() {
             exit={{ opacity: 0 }}
             className="max-w-3xl mx-auto p-4 space-y-4"
           >
+            {/* Create Post Button */}
+            <Card className="p-4">
+              <button
+                onClick={() => setShowCreatePost(true)}
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-neutral-50 hover:bg-neutral-100 transition-colors text-left"
+              >
+                <div className="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg">🏃</span>
+                </div>
+                <span className="text-neutral-500">Share your progress...</span>
+                <Plus className="w-5 h-5 text-primary-500 ml-auto" />
+              </button>
+            </Card>
+
             {posts.length === 0 ? (
               <Card className="p-8 text-center">
                 <MessageSquare className="w-12 h-12 text-neutral-400 mx-auto mb-3" />
                 <h3 className="font-semibold text-neutral-900 mb-2">No posts yet</h3>
-                <p className="text-neutral-600 text-sm">
+                <p className="text-neutral-600 text-sm mb-4">
                   Be the first to share your progress!
                 </p>
+                <Button onClick={() => setShowCreatePost(true)} size="sm">
+                  Create First Post
+                </Button>
               </Card>
             ) : (
               posts.map((post) => (
