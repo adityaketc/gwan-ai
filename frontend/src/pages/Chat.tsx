@@ -18,7 +18,7 @@ export default function Chat() {
   const setTyping = useChatStore((state) => state.setTyping);
   const setGwanState = useChatStore((state) => state.setGwanState);
 
-  const { sendMessage, isLoading } = useAI();
+  const { sendMessage, isLoading, aiStatus } = useAI();
   const [conversationId] = useState(generateConversationId);
 
   const handleSendMessage = async (content: string) => {
