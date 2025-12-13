@@ -204,11 +204,13 @@ export default function OnboardingAI() {
                     <Gwan state="playful" size="xs" noAnimation />
                   </div>
                   <Card className="p-3 bg-white">
+                    <span className="text-xs text-gray-400">[Bot]</span>
                     <p className="text-sm text-neutral-800 whitespace-pre-wrap">{message.content}</p>
                   </Card>
                 </div>
               ) : (
                 <Card className="p-3 bg-primary-500 text-white max-w-[80%]">
+                  <span className="text-xs opacity-70">[User {index}]</span>
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 </Card>
               )}
