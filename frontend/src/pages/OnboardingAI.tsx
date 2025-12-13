@@ -160,8 +160,8 @@ export default function OnboardingAI() {
         >
           <ArrowLeft className="w-5 h-5 text-neutral-600" />
         </button>
-        <div className="flex-1 flex items-center justify-center gap-3">
-          <Gwan state={gwanState} size="sm" />
+        <div className="flex-1 flex items-center justify-center gap-2">
+          <Gwan state="playful" size="xs" noAnimation />
           <div>
             <h1 className="font-semibold text-neutral-900">Chat with Gwan</h1>
             <p className="text-xs text-neutral-500">Let's discover your goal together</p>
@@ -182,8 +182,8 @@ export default function OnboardingAI() {
             >
               {message.role === 'assistant' ? (
                 <div className="flex gap-2 max-w-[80%]">
-                  <div className="flex-shrink-0 w-6 h-6 mt-1">
-                    <Gwan state="playful" size="sm" />
+                  <div className="flex-shrink-0 mt-1">
+                    <Gwan state="playful" size="xs" noAnimation />
                   </div>
                   <Card className="p-3 bg-white">
                     <p className="text-sm text-neutral-800 whitespace-pre-wrap">{message.content}</p>
@@ -202,10 +202,10 @@ export default function OnboardingAI() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="flex gap-3 max-w-[85%]"
+            className="flex gap-2 max-w-[80%]"
           >
-            <div className="flex-shrink-0 w-8 h-8">
-              <Gwan state="thinking" size="sm" />
+            <div className="flex-shrink-0 mt-1">
+              <Gwan state="thinking" size="xs" noAnimation />
             </div>
             <Card className="p-4 bg-white">
               <div className="flex gap-2 items-center text-neutral-500">
