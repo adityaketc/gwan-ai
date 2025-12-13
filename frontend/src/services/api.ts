@@ -125,3 +125,13 @@ export const postsAPI = {
     });
   },
 };
+
+// Chat API
+export const chatAPI = {
+  sendMessage: async (message: string, history: any[] = []) => {
+    return apiCall('/api/chat/message', {
+      method: 'POST',
+      body: JSON.stringify({ message, history }),
+    });
+  },
+};
