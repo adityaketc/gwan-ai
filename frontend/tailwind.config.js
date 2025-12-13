@@ -46,11 +46,6 @@ export default {
           900: '#1C1917',
         },
       },
-      fontFamily: {
-        display: ['Fraunces', 'Georgia', 'serif'],
-        body: ['DM Sans', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-      },
       backgroundColor: {
         'app-primary': '#FFFBF7',
         'app-secondary': '#FFF7ED',
