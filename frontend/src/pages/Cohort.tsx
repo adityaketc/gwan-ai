@@ -369,52 +369,7 @@ export default function Cohort() {
                   </Card>
                 );
               })}
-            </motion.div>
-          )}
-
-          {viewMode === 'map' && (
-            <motion.div
-              key="map"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="max-w-3xl mx-auto p-4"
-            >
-              <Card className="p-6">
-                <div className="text-center mb-6">
-                  <Map className="w-12 h-12 text-primary-500 mx-auto mb-3" />
-                  <h3 className="font-semibold text-neutral-900 mb-2">Map Preview</h3>
-                  <p className="text-neutral-600 text-sm mb-4">
-                    Match to see your cohort members on an interactive map!
-                  </p>
-                  <Button onClick={() => setShowLocationPrompt(true)}>
-                    Get Matched
-                  </Button>
-                </div>
-
-                <div className="space-y-2">
-                  {dummyCohort.members.map((member) => (
-                    <div
-                      key={member.user_id}
-                      className="flex items-center gap-3 p-3 bg-neutral-50 rounded-lg"
-                    >
-                      <span className="text-2xl">{member.emoji}</span>
-                      <div className="flex-1 text-left">
-                        <p className="font-medium text-neutral-900">{member.name}</p>
-                        <p className="text-sm text-neutral-600">{member.habit.replace(/_/g, ' ')}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-semibold text-primary-600">
-                          {member.streak} day streak
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     );
   }
