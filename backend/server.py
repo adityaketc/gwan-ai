@@ -936,6 +936,250 @@ Respond as Gwan, keeping in mind their current progress and goals."""
         raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
 
 # ============================================
+# COHORT ROUTES
+# ============================================
+
+@app.on_event("startup")
+async def initialize_cohorts():
+    """Initialize dummy cohorts on startup"""
+    try:
+        from dummy_cohort_data import initialize_dummy_data
+        db = Database.get_db()
+        await initialize_dummy_data(db)
+    except Exception as e:
+        print(f"⚠️  Cohort initialization error: {e}")
+
+@app.post("/api/user/location")
+async def update_user_location(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Update user's location for cohort matching"""
+    body = await request.json()
+    latitude = body.get("latitude")
+    longitude = body.get("longitude")
+    
+    if not latitude or not longitude:
+        raise HTTPException(status_code=400, detail="Latitude and longitude required")
+    
+    from cohort_matcher import get_locality_from_coordinates
+    locality = get_locality_from_coordinates(latitude, longitude)
+    
+    # Update user location
+    location_data = {
+        "location": {
+            "locality": locality,
+            "latitude": latitude,
+            "longitude": longitude,
+            "collected_at": datetime.now(timezone.utc)
+        }
+    }
+    
+    await db.users.update_one(
+        {"user_id": current_user["user_id"]},
+        {"$set": location_data}
+    )
+    
+    return {"locality": locality, "latitude": latitude, "longitude": longitude}
+
+@app.post("/api/cohorts/match")
+async def match_user_to_cohort(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Match user to a cohort based on location and habit"""
+    from cohort_matcher import CohortMatcher
+    
+    # Get user location
+    user_doc = await db.users.find_one(
+        {"user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not user_doc.get("location"):
+        raise HTTPException(
+            status_code=400,
+            detail="Please share your location first"
+        )
+    
+    # Get user's primary goal
+    goal = await db.goals.find_one(
+        {"user_id": current_user["user_id"], "isActive": True},
+        {"_id": 0}
+    )
+    
+    if not goal:
+        raise HTTPException(status_code=400, detail="No active goal found")
+    
+    # Extract habit from goal name (simplified)
+    primary_habit = goal["name"].lower().replace(" ", "_")
+    
+    matcher = CohortMatcher(db)
+    matched_cohort = await matcher.find_matching_cohort(
+        user_id=current_user["user_id"],
+        user_location=user_doc["location"],
+        primary_habit=primary_habit,
+        locality=user_doc["location"]["locality"]
+    )
+    
+    if matched_cohort:
+        # Add user to cohort
+        await matcher.add_member_to_cohort(
+            cohort_id=matched_cohort["cohort_id"],
+            user_id=current_user["user_id"],
+            user_name=current_user["name"],
+            user_habit=primary_habit,
+            user_emoji=goal.get("emoji", "🎯")
+        )
+        
+        # Update user's cohort assignment
+        await db.users.update_one(
+            {"user_id": current_user["user_id"]},
+            {"$set": {
+                "cohort_data": {
+                    "cohort_id": matched_cohort["cohort_id"],
+                    "joined_at": datetime.now(timezone.utc),
+                    "is_active": True
+                }
+            }}
+        )
+        
+        return {
+            "matched": True,
+            "cohort": matched_cohort
+        }
+    else:
+        return {
+            "matched": False,
+            "message": "No suitable cohort found. You'll be notified when more users join your area."
+        }
+
+@app.get("/api/cohorts/my-cohort")
+async def get_my_cohort(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get current user's cohort"""
+    user_doc = await db.users.find_one(
+        {"user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    cohort_data = user_doc.get("cohort_data")
+    if not cohort_data or not cohort_data.get("cohort_id"):
+        return {"cohort": None}
+    
+    cohort = await db.cohorts.find_one(
+        {"cohort_id": cohort_data["cohort_id"]},
+        {"_id": 0}
+    )
+    
+    if not cohort:
+        return {"cohort": None}
+    
+    return {"cohort": cohort}
+
+@app.get("/api/cohorts/{cohort_id}/posts")
+async def get_cohort_posts(
+    cohort_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get posts for a cohort"""
+    posts = await db.cohort_posts.find(
+        {"cohort_id": cohort_id},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(50).to_list(length=50)
+    
+    return {"posts": posts}
+
+@app.post("/api/cohorts/{cohort_id}/posts")
+async def create_cohort_post(
+    cohort_id: str,
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Create a post in cohort feed"""
+    body = await request.json()
+    
+    post = {
+        "post_id": f"post_{uuid.uuid4().hex[:12]}",
+        "cohort_id": cohort_id,
+        "user_id": current_user["user_id"],
+        "user_name": current_user["name"],
+        "content": body.get("content", ""),
+        "image_url": body.get("image_url"),
+        "post_type": body.get("post_type", "text"),
+        "likes": [],
+        "comments": [],
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.cohort_posts.insert_one(post)
+    
+    # Add post ID to cohort
+    await db.cohorts.update_one(
+        {"cohort_id": cohort_id},
+        {"$push": {"posts": post["post_id"]}}
+    )
+    
+    return post
+
+@app.post("/api/cohorts/posts/{post_id}/like")
+async def like_cohort_post(
+    post_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Like a cohort post"""
+    post = await db.cohort_posts.find_one({"post_id": post_id}, {"_id": 0})
+    
+    if not post:
+        raise HTTPException(status_code=404, detail="Post not found")
+    
+    # Check if already liked
+    if current_user["user_id"] in post.get("likes", []):
+        # Unlike
+        await db.cohort_posts.update_one(
+            {"post_id": post_id},
+            {"$pull": {"likes": current_user["user_id"]}}
+        )
+        return {"liked": False}
+    else:
+        # Like
+        await db.cohort_posts.update_one(
+            {"post_id": post_id},
+            {"$addToSet": {"likes": current_user["user_id"]}}
+        )
+        return {"liked": True}
+
+@app.get("/api/cohorts/nearby")
+async def get_nearby_cohorts(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get cohorts near user's location"""
+    user_doc = await db.users.find_one(
+        {"user_id": current_user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not user_doc.get("location"):
+        raise HTTPException(status_code=400, detail="Location not set")
+    
+    locality = user_doc["location"]["locality"]
+    
+    # Get all cohorts in same locality
+    cohorts = await db.cohorts.find(
+        {"locality": locality, "is_active": True},
+        {"_id": 0}
+    ).to_list(length=100)
+    
+    return {"cohorts": cohorts}
+
+# ============================================
 # HEALTH CHECK
 # ============================================
 
