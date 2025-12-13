@@ -18,7 +18,7 @@
 
 ---
 
-## 🦊 The Mascot: "Kira"
+## 🦊 The Mascot: "Gwan"
 
 ### Character Design
 - **Species:** A fox - clever, adaptable, loyal but with a playful mischievous streak
@@ -50,10 +50,10 @@ STATES:
     └── Paw on chin, looking up, thought bubble
 ```
 
-### Kira's Voice Examples
+### Gwan's Voice Examples
 ```
 ON SIGN UP:
-"Hey! I'm Kira. I'll be your accountability partner this year. 
+"Hey! I'm Gwan. I'll be your accountability partner this year. 
 Fair warning - I'm not here to just nod along. I'll celebrate your wins 
 AND call out your excuses. Deal? 🦊"
 
@@ -114,14 +114,14 @@ FUTURE BACKEND (Post-MVP):
 ```
 resolv/
 ├── public/
-│   ├── mascot/                    # Kira SVG states
-│   │   ├── kira-excited.svg
-│   │   ├── kira-proud.svg
-│   │   ├── kira-concerned.svg
-│   │   ├── kira-determined.svg
-│   │   ├── kira-playful.svg
-│   │   ├── kira-sleeping.svg
-│   │   └── kira-thinking.svg
+│   ├── mascot/                    # Gwan SVG states
+│   │   ├── gwan-excited.svg
+│   │   ├── gwan-proud.svg
+│   │   ├── gwan-concerned.svg
+│   │   ├── gwan-determined.svg
+│   │   ├── gwan-playful.svg
+│   │   ├── gwan-sleeping.svg
+│   │   └── gwan-thinking.svg
 │   ├── sounds/                    # Optional micro-interactions
 │   └── manifest.json              # PWA manifest
 ├── src/
@@ -134,9 +134,9 @@ resolv/
 │   │   │   ├── ProgressRing.tsx
 │   │   │   └── Toast.tsx
 │   │   ├── mascot/
-│   │   │   ├── Kira.tsx           # Main mascot component
-│   │   │   ├── KiraSpeech.tsx     # Speech bubble with typing
-│   │   │   └── KiraAnimations.ts  # Framer motion variants
+│   │   │   ├── Gwan.tsx           # Main mascot component
+│   │   │   ├── GwanSpeech.tsx     # Speech bubble with typing
+│   │   │   └── GwanAnimations.ts  # Framer motion variants
 │   │   ├── goals/
 │   │   │   ├── GoalCard.tsx
 │   │   │   ├── GoalCreator.tsx    # AI-assisted goal setting
@@ -159,7 +159,7 @@ resolv/
 │   │       ├── BottomNav.tsx
 │   │       └── Header.tsx
 │   ├── pages/
-│   │   ├── Onboarding.tsx         # First-time setup with Kira
+│   │   ├── Onboarding.tsx         # First-time setup with Gwan
 │   │   ├── Home.tsx               # Daily dashboard
 │   │   ├── Goals.tsx              # All goals management
 │   │   ├── Chat.tsx               # Full conversation view
@@ -179,7 +179,7 @@ resolv/
 │   ├── services/
 │   │   ├── ai/
 │   │   │   ├── claude.ts          # API wrapper
-│   │   │   ├── prompts.ts         # System prompts for Kira
+│   │   │   ├── prompts.ts         # System prompts for Gwan
 │   │   │   └── context.ts         # Conversation context builder
 │   │   ├── storage.ts
 │   │   └── notifications.ts
@@ -211,7 +211,7 @@ resolv/
 ### Color Palette
 ```css
 :root {
-  /* Primary - Kira's Orange */
+  /* Primary - Gwan's Orange */
   --color-primary-50: #FFF7ED;
   --color-primary-100: #FFEDD5;
   --color-primary-200: #FED7AA;
@@ -320,7 +320,7 @@ const gentleBounce = {
   damping: 20
 };
 
-// Kira's idle animation
+// Gwan's idle animation
 const idleBreathing = {
   scale: [1, 1.02, 1],
   transition: {
@@ -357,10 +357,10 @@ const staggerChildren = {
 ```
 ┌─────────────────────────────────┐
 │                                 │
-│         [Kira Animation]        │
+│         [Gwan Animation]        │
 │        (Playful entrance)       │
 │                                 │
-│     "Hey there! I'm Kira."      │
+│     "Hey there! I'm Gwan."      │
 │                                 │
 │   "I'm going to be your         │
 │    accountability partner       │
@@ -373,7 +373,7 @@ const staggerChildren = {
 └─────────────────────────────────┘
 
 INTERACTIONS:
-- Kira waves on load
+- Gwan waves on load
 - Button has subtle hover glow
 - Smooth page transition on click
 ```
@@ -383,7 +383,7 @@ INTERACTIONS:
 ┌─────────────────────────────────┐
 │  ← Back                         │
 │                                 │
-│      [Kira - Curious]           │
+│      [Gwan - Curious]           │
 │                                 │
 │   "First things first -         │
 │    what should I call you?"     │
@@ -413,7 +413,7 @@ DATA CAPTURED:
 ┌─────────────────────────────────┐
 │  ← Back                         │
 │                                 │
-│      [Kira - Thoughtful]        │
+│      [Gwan - Thoughtful]        │
 │                                 │
 │   "Okay {name}, let's talk      │
 │    about what you want to       │
@@ -441,7 +441,7 @@ DATA CAPTURED:
 
 AI BEHAVIOR:
 - If user types vague goal ("exercise more"), 
-  Kira asks clarifying questions
+  Gwan asks clarifying questions
 - "How many times a week feels realistic?"
 - "What does 'exercise' mean to you?"
 - Goal becomes SMART through conversation
@@ -460,7 +460,7 @@ AI BEHAVIOR:
 │   │ specific..."            │   │
 │   └─────────────────────────┘   │
 │                                 │
-│   [Kira - Engaged]              │
+│   [Gwan - Engaged]              │
 │                                 │
 │   ┌─────────────────────────┐   │
 │   │ "3x a week at the gym"  │   │
@@ -494,7 +494,7 @@ AI PROMPTS:
 ┌─────────────────────────────────┐
 │  ← Back                         │
 │                                 │
-│      [Kira - Determined]        │
+│      [Gwan - Determined]        │
 │                                 │
 │   "Alright, let's make this     │
 │    official."                   │
@@ -526,7 +526,7 @@ FEATURES:
 - Optional: Add accountability buddy
 - Optional: Stake money (Stripe integration later)
 - Confetti animation on commit
-- Kira celebrates
+- Gwan celebrates
 ```
 
 ### 2. Home Dashboard
@@ -539,7 +539,7 @@ FEATURES:
 │─────────────────────────────────│
 │                                 │
 │  ┌─────────────────────────┐    │
-│  │    [Kira - Dynamic]     │    │
+│  │    [Gwan - Dynamic]     │    │
 │  │                         │    │
 │  │  "You've got 2 habits   │    │
 │  │   to check off today.   │    │
@@ -576,8 +576,8 @@ FEATURES:
 INTERACTIONS:
 - Tap habit card → Quick check-in modal
 - Swipe right on habit → Mark complete
-- Tap Kira speech → Open full chat
-- Kira state changes based on:
+- Tap Gwan speech → Open full chat
+- Gwan state changes based on:
   - Time of day
   - Completion status
   - Streak status
@@ -613,7 +613,7 @@ INTERACTIONS:
 └─────────────────────────────────┘
 
 ON SKIP:
-- Kira asks why (conversationally)
+- Gwan asks why (conversationally)
 - Options: "Life happened", "Forgot", 
   "Didn't feel like it", "Other"
 - AI learns from skip patterns
@@ -679,7 +679,7 @@ AI INSIGHTS:
 
 ```
 ┌─────────────────────────────────┐
-│  ← Chat with Kira               │
+│  ← Chat with Gwan               │
 │─────────────────────────────────│
 │                                 │
 │  ┌─────────────────────────┐    │
@@ -785,7 +785,7 @@ AI CAPABILITIES IN CHAT:
 │                                 │
 │  ─────────────────────────────  │
 │                                 │
-│  [ + Add new goal with Kira ]   │
+│  [ + Add new goal with Gwan ]   │
 │                                 │
 │─────────────────────────────────│
 │  [🏠]    [📊]    [💬]    [⚡]   │
@@ -796,9 +796,9 @@ AI CAPABILITIES IN CHAT:
 
 ## 🤖 AI System Design
 
-### Kira's System Prompt
+### Gwan's System Prompt
 ```markdown
-You are Kira, an AI accountability partner in the Resolv app. You are a clever, 
+You are Gwan, an AI accountability partner in the Resolv app. You are a clever, 
 warm fox character who helps users build habits and achieve their goals.
 
 PERSONALITY:
@@ -852,7 +852,7 @@ interface UserContext {
   skipHistory: SkipRecord[];
 }
 
-function buildKiraContext(user: UserContext): string {
+function buildGwanContext(user: UserContext): string {
   return `
 USER: ${user.name}
 
@@ -936,7 +936,7 @@ async function analyzePatterns(userId: string): Promise<PatternAnalysis> {
 
 #### 3. Adaptive Messaging
 ```typescript
-function selectKiraTone(context: UserContext): string {
+function selectGwanTone(context: UserContext): string {
   // After multiple skips - empathetic problem-solving
   if (context.recentSkips > 2) {
     return "empathetic_curious";
@@ -972,23 +972,23 @@ type NotificationType =
   | "recovery_nudge"      // Been away, welcome back
   | "celebration";        // Goal completed
 
-interface KiraNotification {
+interface GwanNotification {
   type: NotificationType;
   title: string;
   body: string;
-  kiraState: KiraState;
+  gwanState: GwanState;
   actionUrl?: string;
 }
 ```
 
 ### Example Notifications
 ```typescript
-const notificationTemplates: Record<NotificationType, (ctx: UserContext) => KiraNotification> = {
+const notificationTemplates: Record<NotificationType, (ctx: UserContext) => GwanNotification> = {
   daily_reminder: (ctx) => ({
     type: "daily_reminder",
     title: "Hey {name}! 🦊",
     body: `You've got ${ctx.pendingHabits} habits waiting. Let's keep that streak going!`,
-    kiraState: "playful",
+    gwanState: "playful",
     actionUrl: "/home"
   }),
   
@@ -996,7 +996,7 @@ const notificationTemplates: Record<NotificationType, (ctx: UserContext) => Kira
     type: "streak_risk",
     title: "Your streak is calling...",
     body: `${ctx.hoursLeft} hours left to keep your ${ctx.longestStreak}-day streak alive!`,
-    kiraState: "concerned",
+    gwanState: "concerned",
     actionUrl: "/checkin"
   }),
   
@@ -1004,7 +1004,7 @@ const notificationTemplates: Record<NotificationType, (ctx: UserContext) => Kira
     type: "streak_milestone",
     title: "🔥 MILESTONE!",
     body: `${ctx.streakDays} days of ${ctx.habitName}! You're officially in the top 10% of users.`,
-    kiraState: "excited",
+    gwanState: "excited",
     actionUrl: "/insights"
   }),
   
@@ -1012,7 +1012,7 @@ const notificationTemplates: Record<NotificationType, (ctx: UserContext) => Kira
     type: "pattern_insight",
     title: "I noticed something...",
     body: `Got a minute? I found a pattern that might help.`,
-    kiraState: "thoughtful",
+    gwanState: "thoughtful",
     actionUrl: "/chat"
   })
 };
@@ -1096,7 +1096,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
-  kiraState?: KiraState;
+  gwanState?: GwanState;
 }
 
 // Patterns (AI-generated)
@@ -1123,7 +1123,7 @@ MUST HAVE:
 ├── Home dashboard with today's habits
 ├── Quick check-in (complete/skip)
 ├── Simple streak tracking
-├── Kira with 3-4 states (static SVGs)
+├── Gwan with 3-4 states (static SVGs)
 ├── Basic speech bubbles (templated, not AI)
 ├── Local storage persistence
 └── Mobile-responsive design
@@ -1134,16 +1134,16 @@ MUST HAVE:
 ADD:
 ├── Claude API integration
 ├── AI-assisted goal setting conversation
-├── Dynamic Kira responses
+├── Dynamic Gwan responses
 ├── Basic pattern detection
-├── Chat interface with Kira
+├── Chat interface with Gwan
 └── Context-aware messaging
 ```
 
 ### Phase 3: Polish & Delight (Week 3-4)
 ```
 ENHANCE:
-├── Kira animations (Framer Motion)
+├── Gwan animations (Framer Motion)
 ├── Celebration effects (confetti, etc.)
 ├── Weekly insights dashboard
 ├── Push notifications (Web Push)
@@ -1179,7 +1179,7 @@ FUTURE:
 
 ### AI Quality Metrics
 - Pattern detection accuracy: 80%+
-- User satisfaction with Kira: 4+/5
+- User satisfaction with Gwan: 4+/5
 - Goal completion rate: 50%+ (3 months)
 
 ---
@@ -1189,7 +1189,7 @@ FUTURE:
 ```
 ONBOARDING:
 □ New user can complete onboarding in <3 min
-□ Kira dialogue feels natural, not robotic
+□ Gwan dialogue feels natural, not robotic
 □ Goal gets properly refined through conversation
 □ Commitment screen captures all data correctly
 
@@ -1197,7 +1197,7 @@ HOME:
 □ Shows correct habits for today
 □ Streaks calculate correctly
 □ Quick check-in works smoothly
-□ Kira state matches context
+□ Gwan state matches context
 
 AI:
 □ Responses are contextually appropriate
@@ -1217,10 +1217,10 @@ TECHNICAL:
 
 ## 📝 Notes for Implementation
 
-1. **Start with static Kira** - Get the UI right with templated messages before adding AI
+1. **Start with static Gwan** - Get the UI right with templated messages before adding AI
 2. **Mobile-first always** - 80%+ of habit tracking happens on mobile
 3. **Streak protection** - Allow "recovery days" to prevent discouragement
-4. **Test the voice** - Kira's personality is the differentiator, nail it
+4. **Test the voice** - Gwan's personality is the differentiator, nail it
 5. **Celebrate loudly** - Make wins feel amazing
 6. **Handle failure gracefully** - Skips shouldn't feel shameful
 
