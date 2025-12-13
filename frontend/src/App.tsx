@@ -51,9 +51,10 @@ function AppRouter() {
         }
       >
           <Route path="/" element={<Home />} />
+          <Route path="/cohort" element={<Cohort />} />
+          <Route path="/community" element={<Community />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/insights" element={<Insights />} />
-          <Route path="/community" element={<Community />} />
         </Route>
 
       {/* Full-screen routes without bottom nav */}
