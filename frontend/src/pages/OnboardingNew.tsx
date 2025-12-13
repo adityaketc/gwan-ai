@@ -655,6 +655,13 @@ export default function OnboardingNew() {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Building Plan Transition Screen */}
+      <AnimatePresence>
+        {showBuildingScreen && (
+          <BuildingPlanScreen goalName={pendingGoalName} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
