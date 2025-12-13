@@ -30,6 +30,18 @@ export default function Home() {
     fetchGoals();
   }, [fetchGoals]);
 
+  // Check if any goal has phases (journey mode)
+  const hasJourneyGoals = useMemo(() => {
+    return goals.some(g => g.phases && g.phases.length > 0);
+  }, [goals]);
+
+  // Auto-switch to journey view if goals have phases
+  useEffect(() => {
+    if (hasJourneyGoals && viewMode === 'list') {
+      setViewMode('journey');
+    }
+  }, [hasJourneyGoals, viewMode]);
+
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [showCheckin, setShowCheckin] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'journey'>('list');
