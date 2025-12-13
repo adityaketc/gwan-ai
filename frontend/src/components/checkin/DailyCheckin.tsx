@@ -256,15 +256,15 @@ export default function DailyCheckin({
           >
             <Gwan state={gwanState} size="lg" className="mx-auto" />
             <h3 className="text-xl font-display font-semibold text-neutral-900 mt-4">
-              {streak.currentStreak > 7
+              {currentStreakValue > 7
                 ? '🔥 You\'re on fire!'
-                : streak.currentStreak > 0
+                : currentStreakValue > 0
                 ? 'Nice work!'
                 : 'Great start!'}
             </h3>
             <p className="text-neutral-600 mt-2 mb-6">
-              {streak.currentStreak > 0
-                ? `${streak.currentStreak + 1} day streak! Keep it going!`
+              {currentStreakValue > 0
+                ? `${currentStreakValue + 1} day streak! Keep it going!`
                 : "That's your first day! Let's build that streak!"}
             </p>
             <div className="flex flex-col gap-3">
