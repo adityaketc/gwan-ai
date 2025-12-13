@@ -15,51 +15,71 @@ interface GoalState {
   reset: () => void;
 }
 
-export const useGoalStore = create<GoalState>()(
-  persist(
-    (set, get) => ({
-      goals: [],
+export const useGoalStore = create<GoalState>()((set, get) => ({
+  goals: [],
+  isLoading: false,
 
-      addGoal: (goalData) => {
-        const newGoal: Goal = {
-          ...goalData,
-          id: crypto.randomUUID(),
-          createdAt: new Date(),
-        };
-        set((state) => ({ goals: [...state.goals, newGoal] }));
-        return newGoal;
-      },
-
-      updateGoal: (id, updates) =>
-        set((state) => ({
-          goals: state.goals.map((goal) =>
-            goal.id === id ? { ...goal, ...updates } : goal
-          ),
-        })),
-
-      deleteGoal: (id) =>
-        set((state) => ({
-          goals: state.goals.filter((goal) => goal.id !== id),
-        })),
-
-      toggleGoalActive: (id) =>
-        set((state) => ({
-          goals: state.goals.map((goal) =>
-            goal.id === id ? { ...goal, isActive: !goal.isActive } : goal
-          ),
-        })),
-
-      getActiveGoals: () => get().goals.filter((goal) => goal.isActive),
-
-      getGoalById: (id) => get().goals.find((goal) => goal.id === id),
-
-      reset: () => set({ goals: [] }),
-    }),
-    {
-      name: 'resolv-goals',
+  fetchGoals: async () => {
+    set({ isLoading: true });
+    try {
+      const goals = await goalsAPI.getAll();
+      set({ goals, isLoading: false });
+    } catch (error) {
+      console.error('Failed to fetch goals:', error);
+      set({ isLoading: false });
     }
-  )
-);
+  },
+
+  addGoal: async (goalData) => {
+    try {
+      const newGoal = await goalsAPI.create(goalData);
+      set((state) => ({ goals: [...state.goals, newGoal] }));
+      return newGoal;
+    } catch (error) {
+      console.error('Failed to add goal:', error);
+      throw error;
+    }
+  },
+
+  updateGoal: async (id, updates) => {
+    try {
+      const updatedGoal = await goalsAPI.update(id, updates);
+      set((state) => ({
+        goals: state.goals.map((goal) =>
+          goal.goal_id === id ? updatedGoal : goal
+        ),
+      }));
+    } catch (error) {
+      console.error('Failed to update goal:', error);
+      throw error;
+    }
+  },
+
+  deleteGoal: async (id) => {
+    try {
+      await goalsAPI.delete(id);
+      set((state) => ({
+        goals: state.goals.filter((goal) => goal.goal_id !== id),
+      }));
+    } catch (error) {
+      console.error('Failed to delete goal:', error);
+      throw error;
+    }
+  },
+
+  toggleGoalActive: async (id) => {
+    const goal = get().goals.find((g) => g.goal_id === id);
+    if (goal) {
+      await get().updateGoal(id, { isActive: !goal.isActive });
+    }
+  },
+
+  getActiveGoals: () => get().goals.filter((goal) => goal.isActive),
+
+  getGoalById: (id) => get().goals.find((goal) => goal.goal_id === id),
+
+  reset: () => set({ goals: [], isLoading: false }),
+}));
 
 // Helper to create a goal
 export function createGoalData(
