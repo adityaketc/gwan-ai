@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { GWAN_SYSTEM_PROMPT, buildUserContext } from '../services/ai/prompts';
+import type { GwanState } from '../types';
+import { chatAPI } from '../services/api';
 
 interface AIContext {
   userName: string;
