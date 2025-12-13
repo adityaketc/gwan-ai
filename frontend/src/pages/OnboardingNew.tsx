@@ -453,8 +453,8 @@ export default function OnboardingNew() {
             </motion.div>
           )}
 
-          {/* Completion Animation */}
-          {isComplete && (
+          {/* Completion now shown in chat area - removed duplicate */}
+          {false && isComplete && (
             <motion.div
               key="complete"
               initial={{ opacity: 0, scale: 0.8, y: 20 }}
