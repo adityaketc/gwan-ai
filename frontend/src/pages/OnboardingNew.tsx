@@ -380,7 +380,7 @@ export default function OnboardingNew() {
                   ))}
                 </AnimatePresence>
 
-                {isLoading && (
+                {isLoading && !isComplete && (
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -394,6 +394,31 @@ export default function OnboardingNew() {
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span className="text-sm">Gwan is thinking...</span>
                       </div>
+                    </Card>
+                  </motion.div>
+                )}
+
+                {/* Completion in chat area */}
+                {isComplete && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="flex flex-col items-center gap-4 py-8"
+                  >
+                    <motion.div
+                      animate={{ rotate: [0, 10, -10, 0] }}
+                      transition={{ duration: 0.5, repeat: 2 }}
+                    >
+                      <Gwan state="excited" size="xl" />
+                    </motion.div>
+                    <Card className="p-6 text-center bg-gradient-to-br from-primary-50 to-secondary-50">
+                      <div className="text-5xl mb-3">🎉</div>
+                      <h2 className="text-2xl font-bold text-neutral-900 mb-2">
+                        Goal Created!
+                      </h2>
+                      <p className="text-neutral-600">
+                        Taking you to your journey...
+                      </p>
                     </Card>
                   </motion.div>
                 )}
