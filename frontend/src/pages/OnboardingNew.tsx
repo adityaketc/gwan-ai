@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Sun, Sunset, Moon, Send, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Sun, Sunset, Moon, Send, Loader2, Sparkles, CheckCircle2, LogOut } from 'lucide-react';
 import { Gwan, GwanSpeech } from '../components/mascot';
-import { Button, Input, Card } from '../components/ui';
+import { Button, Input, Card, Modal } from '../components/ui';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
-import { onboardingAPI } from '../services/api';
+import { useCheckinStore } from '../stores/checkinStore';
+import { useChatStore } from '../stores/chatStore';
+import { onboardingAPI, authAPI } from '../services/api';
 import type { GwanState } from '../types';
 
 interface Message {
