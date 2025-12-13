@@ -5,6 +5,12 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    fontFamily: {
+      sans: ['DM Sans', 'system-ui', 'sans-serif'],
+      display: ['Fraunces', 'Georgia', 'serif'],
+      body: ['DM Sans', 'system-ui', 'sans-serif'],
+      mono: ['JetBrains Mono', 'monospace'],
+    },
     extend: {
       colors: {
         primary: {
