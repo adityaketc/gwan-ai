@@ -697,6 +697,48 @@ export default function OnboardingNew() {
           <BuildingPlanScreen goalName={pendingGoalName} />
         )}
       </AnimatePresence>
+
+      {/* Logout Confirmation Modal */}
+      <Modal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        title="Switch Account?"
+        size="sm"
+      >
+        <div className="p-6">
+          <Gwan state="thinking" size="sm" className="mx-auto mb-4" />
+          <p className="text-center text-neutral-600 mb-2">
+            Want to logout and use a different account?
+          </p>
+          <p className="text-center text-sm text-neutral-500 mb-6">
+            You can always come back and continue later.
+          </p>
+          <div className="flex gap-3">
+            <Button
+              variant="ghost"
+              onClick={() => setShowLogoutModal(false)}
+              className="flex-1"
+              disabled={isLoggingOut}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleLogout}
+              className="flex-1"
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  Logging out...
+                </>
+              ) : (
+                'Yes, Logout'
+              )}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
