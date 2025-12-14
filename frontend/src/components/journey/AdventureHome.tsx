@@ -409,7 +409,7 @@ function GoalPath({
                         <motion.button
                           whileHover={!isLocked ? { scale: 1.02, y: -2 } : {}}
                           whileTap={!isLocked ? { scale: 0.98 } : {}}
-                          onClick={() => !isLocked && onTaskClick?.(goal.id, day.day)}
+                          onClick={() => !isLocked && onTaskClick?.(goal.goal_id || goal.id, day.day)}
                           disabled={isLocked}
                           className={`flex-1 ${isLeft ? 'text-right' : 'text-left'}`}
                         >
