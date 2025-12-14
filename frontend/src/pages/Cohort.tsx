@@ -265,9 +265,9 @@ export default function Cohort() {
 
   // Main cohort view with group chat
   return (
-    <div className="min-h-screen bg-app-primary flex flex-col">
+    <div className="h-screen bg-app-primary flex flex-col pb-16">
       {/* Header */}
-      <div className="bg-white border-b sticky top-0 z-10">
+      <div className="bg-white border-b sticky top-0 z-10 flex-shrink-0">
         <div className="max-w-3xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div>
@@ -285,7 +285,7 @@ export default function Cohort() {
       </div>
 
       {/* Group Chat */}
-      <div className="flex-1">
+      <div className="flex-1 overflow-hidden">
         <GroupChat
           cohortId={cohort.cohort_id}
           currentUserId={user?.user_id || ''}
