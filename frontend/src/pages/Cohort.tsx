@@ -30,7 +30,10 @@ export default function Cohort() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMatching, setIsMatching] = useState(false);
   const [showAddMember, setShowAddMember] = useState(false);
+  const [isQuickJoining, setIsQuickJoining] = useState(false);
   const user = useUserStore((state) => state.user);
+
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {
     checkLocationAndLoadCohort();
