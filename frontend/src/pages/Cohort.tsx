@@ -122,6 +122,23 @@ export default function Cohort() {
     setShowLocationPrompt(false);
   };
 
+  const handleQuickJoin = async () => {
+    setIsQuickJoining(true);
+    try {
+      const response = await cohortAPI.quickJoin(TEST_COHORT_ID);
+      if (response.success) {
+        setCohort(response.cohort);
+        setHasLocation(true);
+        setShowLocationPrompt(false);
+      }
+    } catch (error: any) {
+      console.error('Quick join error:', error);
+      alert(error.message || 'Failed to join cohort');
+    } finally {
+      setIsQuickJoining(false);
+    }
+  };
+
   const handleMemberAdded = () => {
     // Refresh cohort data
     checkLocationAndLoadCohort();
