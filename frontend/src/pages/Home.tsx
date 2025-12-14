@@ -52,9 +52,12 @@ export default function Home() {
   };
 
   // Fetch goals on mount
+  const fetchCheckins = useCheckinStore((state) => state.fetchCheckins);
+  
   useEffect(() => {
     fetchGoals();
-  }, [fetchGoals]);
+    fetchCheckins();
+  }, [fetchGoals, fetchCheckins]);
 
   // Show coachmark after first scroll
   useEffect(() => {
