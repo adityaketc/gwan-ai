@@ -399,15 +399,15 @@ export default function Vent() {
             className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+              className={`max-w-[80%] rounded-2xl px-4 py-3 relative ${
                 message.role === 'user'
                   ? `${currentColors.message} text-white`
                   : 'bg-white text-neutral-800 border border-neutral-100'
               }`}
             >
               {message.role === 'assistant' && (
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-5 h-5">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <div className="w-3.5 h-3.5 flex-shrink-0">
                     <Gwan state="playful" size="sm" noAnimation />
                   </div>
                   <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
@@ -421,8 +421,8 @@ export default function Vent() {
         {isLoading && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
             <div className="bg-white rounded-2xl px-4 py-3 border border-neutral-100">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-5 h-5">
+              <div className="flex items-center gap-1.5 mb-1">
+                <div className="w-3.5 h-3.5 flex-shrink-0">
                   <Gwan state="thinking" size="sm" noAnimation />
                 </div>
                 <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
