@@ -343,9 +343,9 @@ export default function Vent() {
 
   // Chat Screen
   return (
-    <div className={`min-h-screen bg-gradient-to-b ${currentColors.bg} flex flex-col`}>
-      {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-neutral-100">
+    <div className={`h-screen bg-gradient-to-b ${currentColors.bg} flex flex-col`}>
+      {/* Header - Sticky */}
+      <header className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-white border-b border-neutral-100">
         <button
           onClick={() => {
             setMood(null);
@@ -366,7 +366,7 @@ export default function Vent() {
         <div className="w-10" /> {/* Spacer */}
       </header>
 
-      {/* Messages */}
+      {/* Messages - Scrollable */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {messages.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-12">
@@ -440,8 +440,8 @@ export default function Vent() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input Area */}
-      <div className="bg-white border-t border-neutral-200 p-4">
+      {/* Input Area - Sticky */}
+      <div className="sticky bottom-0 bg-white border-t border-neutral-200 p-4">
         {/* Voice Input Mode */}
         {inputMode === 'voice' ? (
           <div className="flex flex-col gap-3">
