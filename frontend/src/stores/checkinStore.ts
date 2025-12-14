@@ -24,12 +24,29 @@ export const useCheckinStore = create<CheckinState>()(
 
       addCheckin: async (checkinData) => {
         try {
-          // Call backend API to create check-in
-          const savedCheckin = await checkinsAPI.create(checkinData);
+          // Convert camelCase to snake_case for backend
+          const backendData = {
+            goal_id: checkinData.goalId,
+            date: checkinData.date,
+            completed: checkinData.completed,
+            note: checkinData.note,
+            mood: checkinData.mood,
+            skipReason: checkinData.skipReason,
+          };
           
-          // Add to local state
+          // Call backend API to create check-in
+          const savedCheckin = await checkinsAPI.create(backendData);
+          
+          // Add to local state (convert snake_case back to camelCase)
           const newCheckin: Checkin = {
-            ...savedCheckin,
+            id: savedCheckin.checkin_id,
+            goalId: savedCheckin.goal_id,
+            userId: savedCheckin.user_id,
+            date: savedCheckin.date,
+            completed: savedCheckin.completed,
+            note: savedCheckin.note,
+            mood: savedCheckin.mood,
+            skipReason: savedCheckin.skipReason,
             createdAt: savedCheckin.created_at ? new Date(savedCheckin.created_at) : new Date(),
           };
           set((state) => ({ checkins: [...state.checkins, newCheckin] }));
