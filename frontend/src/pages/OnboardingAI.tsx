@@ -126,10 +126,12 @@ export default function OnboardingAI() {
       };
 
       const goal = {
+        userId: user?.user_id || user?.id || '',
         name: goalData.name,
         description: goalData.description,
         emoji: goalData.emoji || '🎯',
         frequency: getFrequency(),
+        isActive: true,
       };
 
       await addGoal(goal);
