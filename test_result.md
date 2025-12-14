@@ -133,6 +133,10 @@ agent_communication:
     message: "STARTING VENT FEATURE TESTING: Testing text-only Vent feature flow as requested. Will test: 1) Floating vent button on Home page, 2) Vent page mood selection UI, 3) Theme changes (purple for vent, amber for motivation), 4) Text input and AI responses, 5) No voice/microphone errors. Using test user email: adityak2920@gmail.com"
   - agent: "testing"
     message: "VENT FEATURE TESTING COMPLETED: ✅ Core functionality working perfectly. Mood selection UI, theme switching (purple for vent, amber for motivation), text input, AI responses, and navigation all functional. ❌ Minor issues: 1) Floating button on Home page blocked by paywall overlay (direct /vent navigation works), 2) Backend has duplicate /api/vent/message endpoints causing mood parameter to be ignored. API testing confirmed both vent and motivation modes receive AI responses, but backend needs endpoint consolidation."
+  - agent: "main"
+    message: "Fixed UI issues on Gwan app: 1) Removed duplicate backend /api/vent/message endpoint - now only mood-aware version exists, 2) Fixed floating vent button z-index (z-30 → z-50) to be clickable above paywall, 3) Fixed chat input UI glitches - removed focus border and adjusted padding, 4) Fixed BottomNav spacing - using justify-around with px-4 padding. NEEDS TESTING of all UI fixes."
+  - agent: "testing"
+    message: "STARTING UI FIXES TESTING: Testing all reported UI fixes on Gwan app. Will test: 1) Floating vent button clickability above paywall, 2) Mood-aware vent flow with proper AI responses, 3) Chat input UI without focus border issues, 4) Bottom navigation spacing improvements. Using test user: adityak2920@gmail.com"
 ---
 ## Group Chat Feature Implementation (NEW)
 **Date:** 2024-12-14
