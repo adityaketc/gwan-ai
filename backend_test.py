@@ -256,6 +256,7 @@ def main():
     tester.test_checkins_endpoints_without_auth()
     tester.test_posts_endpoints_without_auth()
     tester.test_chat_endpoints_without_auth()
+    tester.test_cohort_endpoints_without_auth()
     tester.test_endpoint_structure()
     
     # Print final summary
