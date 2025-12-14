@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Flame, Heart, Send, Mic, Square, Keyboard } from 'lucide-react';
 import { ventAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
-import { useVoice } from '../hooks/useVoice';
 
 type Mood = 'vent' | 'motivation' | null;
 
@@ -22,24 +21,13 @@ export default function Vent() {
   const [textInput, setTextInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Voice recognition hook
-  const {
-    isListening,
-    transcript,
-    interimTranscript,
-    startListening,
-    stopListening,
-    clearTranscript,
-    isSupported: isVoiceSupported,
-    error: voiceError,
-  } = useVoice({
-    continuous: false,
-    autoSubmitOnSilence: true,
-    silenceTimeout: 2000,
-  });
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -52,20 +40,24 @@ export default function Vent() {
     }
   }, [mood, inputMode]);
 
-  // Handle voice transcript submission
+  // Update recording time
   useEffect(() => {
-    if (transcript && !isListening && inputMode === 'voice') {
-      handleSendMessage(transcript);
-      clearTranscript();
+    if (isRecording) {
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime((prev) => prev + 1);
+      }, 1000);
+    } else {
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
+      setRecordingTime(0);
     }
-  }, [transcript, isListening, inputMode]);
-
-  // Show error if voice fails
-  useEffect(() => {
-    if (voiceError) {
-      console.error('Voice error:', voiceError);
-    }
-  }, [voiceError]);
+    return () => {
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
+    };
+  }, [isRecording]);
 
   // Colors based on mood
   const moodColors = {
