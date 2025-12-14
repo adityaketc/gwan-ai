@@ -407,7 +407,9 @@ export default function Vent() {
             >
               {message.role === 'assistant' && (
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm">🦊</span>
+                  <div className="w-5 h-5">
+                    <Gwan state="playful" size="sm" noAnimation />
+                  </div>
                   <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
                 </div>
               )}
