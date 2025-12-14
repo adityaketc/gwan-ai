@@ -370,22 +370,26 @@ export default function Vent() {
       {/* Messages - Scrollable */}
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {messages.length === 0 && (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-12">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            className="flex flex-col items-center justify-center text-center py-12 px-6"
+          >
             {/* Gwan Mascot */}
-            <div className="w-20 h-20 mx-auto mb-4">
+            <div className="w-32 h-32 mb-6">
               <Gwan 
                 state={mood === 'vent' ? 'concerned' : 'excited'} 
-                size="md" 
+                size="lg" 
               />
             </div>
-            <p className="text-neutral-600 mb-2">
+            <p className="text-neutral-700 text-base font-medium mb-3 max-w-md">
               {mood === 'vent' 
                 ? "This is a safe space. Share what's on your mind."
                 : "Ready to crush it? Tell me what you're working on!"}
             </p>
-            <p className="text-sm text-neutral-500 max-w-sm mx-auto">
+            <p className="text-sm text-neutral-500 max-w-sm">
               {mood === 'vent'
-                ? "Type whatever you're feeling - I'm just here to listen."
+                ? "Type whatever you're feeling — I'm just here to listen."
                 : "Let's turn that energy into action! 🔥"}
             </p>
           </motion.div>
