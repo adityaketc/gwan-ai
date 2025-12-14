@@ -265,16 +265,18 @@ export default function Home() {
         )}
       </div>
 
-      {/* Floating Action Button - Vent with Gwan */}
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => navigate('/vent')}
-        className="fixed bottom-24 right-5 w-14 h-14 z-50 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-lg flex items-center justify-center"
-        data-testid="floating-vent-btn"
-      >
-        <Heart className="w-6 h-6 text-white" fill="white" />
-      </motion.button>
+      {/* Floating Action Button - Vent with Gwan (behind paywall) */}
+      {!showPaywall && (
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => navigate('/vent')}
+          className="fixed bottom-24 right-5 w-14 h-14 z-30 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-lg flex items-center justify-center"
+          data-testid="floating-vent-btn"
+        >
+          <Heart className="w-6 h-6 text-white" fill="white" />
+        </motion.button>
+      )}
 
       {/* Check-in Modal */}
       {selectedGoal && user && (
