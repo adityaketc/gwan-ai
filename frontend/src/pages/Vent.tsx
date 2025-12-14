@@ -69,16 +69,23 @@ export default function Vent() {
     }
   }, [transcript, isListening, voiceMethod]);
 
-  // Handle Web Speech errors - auto-switch to Whisper on first failure
+  // Handle Web Speech errors - only switch if it's a real failure
   useEffect(() => {
     if (webSpeechError && voiceMethod === 'webspeech') {
-      console.log('Web Speech failed, switching to Whisper (more reliable)');
-      webSpeechFailCountRef.current += 1;
+      console.log('Web Speech error:', webSpeechError);
       
-      // Auto-switch to Whisper immediately for better UX
-      if (webSpeechFailCountRef.current >= 1) {
+      // Check if it's a permissions issue
+      if (webSpeechError.includes('denied') || webSpeechError.includes('not-allowed')) {
+        console.log('Microphone permission denied - keeping Web Speech mode so user can grant permission');
+        return; // Don't auto-switch, let user grant permission
+      }
+      
+      // Only auto-switch after a genuine failure
+      webSpeechFailCountRef.current += 1;
+      if (webSpeechFailCountRef.current >= 1 && webSpeechError.includes('Could not start')) {
+        console.log('Web Speech genuinely failed, auto-switching to Whisper');
         setVoiceMethod('whisper');
-        setShowMethodSwitch(true); // Show option to try Web Speech again
+        setShowMethodSwitch(true);
       }
     }
   }, [webSpeechError, voiceMethod]);
