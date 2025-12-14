@@ -285,6 +285,8 @@ export default function Home() {
           onClose={() => {
             setShowCheckin(false);
             setSelectedGoal(null);
+            // Force refresh to show updated check-in status
+            fetchGoals();
           }}
           goal={selectedGoal}
           streak={safeStreak(getStreak(selectedGoal.id))}
