@@ -22,6 +22,26 @@ export const useCheckinStore = create<CheckinState>()(
     (set, get) => ({
       checkins: [],
 
+      fetchCheckins: async () => {
+        try {
+          const data = await checkinsAPI.getAll();
+          const checkins = data.map((c: any) => ({
+            id: c.checkin_id,
+            goalId: c.goal_id,
+            userId: c.user_id,
+            date: c.date,
+            completed: c.completed,
+            note: c.note,
+            mood: c.mood,
+            skipReason: c.skipReason,
+            createdAt: c.created_at ? new Date(c.created_at) : new Date(),
+          }));
+          set({ checkins });
+        } catch (error) {
+          console.error('Failed to fetch check-ins:', error);
+        }
+      },
+
       addCheckin: async (checkinData) => {
         try {
           // Convert camelCase to snake_case for backend
