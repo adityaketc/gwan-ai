@@ -422,7 +422,9 @@ export default function Vent() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
             <div className="bg-white rounded-2xl px-4 py-3 border border-neutral-100">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-sm">🦊</span>
+                <div className="w-5 h-5">
+                  <Gwan state="thinking" size="sm" noAnimation />
+                </div>
                 <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
               </div>
               <div className="flex gap-1">
