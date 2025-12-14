@@ -61,8 +61,9 @@ class Cohort(BaseModel):
     member_count: int = 0
     max_members: int = 10
     health_score: int = 75  # 0-100
-    posts: List[str] = Field(default_factory=list)  # post_ids
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    posts: List[str] = Field(default_factory=list)  # legacy post_ids
+    messages: List[str] = Field(default_factory=list)  # NEW: message_ids for group chat
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_active: bool = True
 
 class CohortCreate(BaseModel):
