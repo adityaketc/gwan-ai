@@ -13,6 +13,13 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Remove focus ring from chat inputs */
+input[type="text"]:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
 a {
   font-weight: 500;
   color: #646cff;
