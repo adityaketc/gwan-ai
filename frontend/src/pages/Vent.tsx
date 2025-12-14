@@ -69,14 +69,16 @@ export default function Vent() {
     }
   }, [transcript, isListening, voiceMethod]);
 
-  // Handle Web Speech errors - offer fallback after 2 failures
+  // Handle Web Speech errors - auto-switch to Whisper on first failure
   useEffect(() => {
     if (webSpeechError && voiceMethod === 'webspeech') {
-      console.error('Web Speech error:', webSpeechError);
+      console.log('Web Speech failed, switching to Whisper (more reliable)');
       webSpeechFailCountRef.current += 1;
       
-      if (webSpeechFailCountRef.current >= 2) {
-        setShowMethodSwitch(true);
+      // Auto-switch to Whisper immediately for better UX
+      if (webSpeechFailCountRef.current >= 1) {
+        setVoiceMethod('whisper');
+        setShowMethodSwitch(true); // Show option to try Web Speech again
       }
     }
   }, [webSpeechError, voiceMethod]);
@@ -438,19 +440,22 @@ export default function Vent() {
           <div className="flex flex-col gap-3">
             {/* Mode Toggle and Method Switch */}
             <div className="flex justify-between items-center">
-              {showMethodSwitch && (
-                <button
-                  onClick={() => {
-                    setVoiceMethod(voiceMethod === 'webspeech' ? 'whisper' : 'webspeech');
-                    setShowMethodSwitch(false);
-                    webSpeechFailCountRef.current = 0;
-                  }}
-                  className="flex items-center gap-1 text-xs text-amber-600 hover:text-amber-700 transition-colors"
-                >
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  Try {voiceMethod === 'webspeech' ? 'recording mode' : 'live mode'}
-                </button>
-              )}
+              {/* Show switch option for both methods */}
+              <button
+                onClick={() => {
+                  setVoiceMethod(voiceMethod === 'webspeech' ? 'whisper' : 'webspeech');
+                  webSpeechFailCountRef.current = 0;
+                  setShowMethodSwitch(false);
+                }}
+                className={`flex items-center gap-1 text-xs transition-colors ${
+                  showMethodSwitch && voiceMethod === 'whisper'
+                    ? 'text-blue-600 hover:text-blue-700'
+                    : 'text-neutral-400 hover:text-neutral-600'
+                }`}
+              >
+                <AlertCircle className="w-3.5 h-3.5" />
+                {voiceMethod === 'webspeech' ? 'Use recording mode' : 'Try live mode'}
+              </button>
               <button
                 onClick={() => setInputMode('text')}
                 className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors ml-auto"
@@ -459,6 +464,20 @@ export default function Vent() {
                 Switch to typing
               </button>
             </div>
+
+            {/* Auto-switch notification */}
+            <AnimatePresence>
+              {showMethodSwitch && voiceMethod === 'whisper' && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="bg-blue-50 border border-blue-200 rounded-lg p-2 text-xs text-blue-700"
+                >
+                  <p>✓ Switched to recording mode for better reliability</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Voice Button & Status */}
             <div className="flex flex-col items-center gap-3">
