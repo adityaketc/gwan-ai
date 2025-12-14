@@ -2,12 +2,15 @@ import { create } from 'zustand';
 import type { Goal, GoalFrequency } from '../types';
 import { goalsAPI } from '../services/api';
 
+type GoalInput = Omit<Goal, 'id' | 'createdAt'>;
+type GoalUpdate = Partial<Omit<Goal, 'id' | 'userId' | 'createdAt'>>;
+
 interface GoalState {
   goals: Goal[];
   isLoading: boolean;
   fetchGoals: () => Promise<void>;
-  addGoal: (goal: any) => Promise<Goal>;
-  updateGoal: (id: string, updates: any) => Promise<void>;
+  addGoal: (goal: GoalInput) => Promise<Goal>;
+  updateGoal: (id: string, updates: GoalUpdate) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
   toggleGoalActive: (id: string) => Promise<void>;
   getActiveGoals: () => Goal[];
