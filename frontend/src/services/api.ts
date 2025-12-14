@@ -201,4 +201,64 @@ export const cohortAPI = {
   getNearbyCohorts: async () => {
     return apiCall('/api/cohorts/nearby');
   },
+
+  // NEW: Group chat message functions
+  getMessages: async (cohortId: string, limit: number = 50) => {
+    return apiCall(`/api/cohorts/${cohortId}/messages?limit=${limit}`);
+  },
+
+  sendMessage: async (
+    cohortId: string,
+    content: string,
+    messageType: 'text' | 'image' | 'audio' = 'text',
+    imageUrl?: string,
+    audioUrl?: string,
+    audioDuration?: number
+  ) => {
+    return apiCall(`/api/cohorts/${cohortId}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({
+        content,
+        message_type: messageType,
+        image_url: imageUrl,
+        audio_url: audioUrl,
+        audio_duration: audioDuration,
+      }),
+    });
+  },
+
+  // NEW: Admin function to add member by email
+  addMember: async (cohortId: string, email: string) => {
+    return apiCall(`/api/cohorts/${cohortId}/add-member`, {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  // NEW: Get cohort members
+  getMembers: async (cohortId: string) => {
+    return apiCall(`/api/cohorts/${cohortId}/members`);
+  },
+};
+
+// File Upload API
+export const uploadAPI = {
+  uploadFile: async (file: File, fileType: 'image' | 'audio' = 'image') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('file_type', fileType);
+
+    const response = await fetch(`${API_URL}/api/upload`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Upload failed' }));
+      throw new Error(error.detail || 'Upload failed');
+    }
+
+    return response.json();
+  },
 };
