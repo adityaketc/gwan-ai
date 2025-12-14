@@ -246,6 +246,23 @@ export default function Vent() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Handle voice input based on method
+  const handleVoiceStart = async () => {
+    if (voiceMethod === 'webspeech') {
+      await startListening();
+    } else {
+      await startRecording();
+    }
+  };
+
+  const handleVoiceStop = () => {
+    if (voiceMethod === 'webspeech') {
+      stopListening();
+    } else {
+      stopRecording();
+    }
+  };
+
   // Mood Selection Screen
   if (!mood) {
     return (
