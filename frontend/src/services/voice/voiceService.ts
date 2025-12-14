@@ -55,16 +55,18 @@ class VoiceService {
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      console.warn('Speech recognition not supported in this browser');
+      console.warn('[VoiceService] Speech recognition not supported in this browser');
       return;
     }
 
+    console.log('[VoiceService] Initializing speech recognition');
     this.recognition = new SpeechRecognition();
     this.recognition.lang = this.config.language!;
     this.recognition.continuous = this.config.continuous!;
     this.recognition.interimResults = this.config.interimResults!;
 
     this.recognition.onresult = (event: SpeechRecognitionEvent) => {
+      console.log('[VoiceService] Got result event');
       let finalTranscript = '';
       let interimTranscript = '';
 
@@ -78,6 +80,7 @@ class VoiceService {
       }
 
       if (finalTranscript) {
+        console.log('[VoiceService] Final transcript:', finalTranscript);
         this.updateState({ transcript: this.state.transcript + finalTranscript });
         this.onTranscriptCallback?.(finalTranscript, true);
       }
@@ -114,6 +117,7 @@ class VoiceService {
     };
 
     this.state.isSupported = true;
+    console.log('[VoiceService] Speech recognition initialized successfully');
   }
 
   private initializeSynthesis() {
