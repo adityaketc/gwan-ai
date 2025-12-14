@@ -309,24 +309,115 @@ export default function Vent() {
 
       {/* Input Area */}
       <div className="bg-white border-t border-neutral-200 p-4">
-        <form onSubmit={handleTextSubmit} className="flex gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={textInput}
-            onChange={(e) => setTextInput(e.target.value)}
-            placeholder={mood === 'vent' ? "What's on your mind..." : "What are you working on..."}
-            className={`flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 ${currentColors.ring} focus:border-transparent`}
-            disabled={isLoading}
-          />
-          <button
-            type="submit"
-            disabled={!textInput.trim() || isLoading}
-            className={`px-4 py-3 ${currentColors.button} text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
-          >
-            <Send className="w-5 h-5" />
-          </button>
-        </form>
+        {/* Voice Input Mode */}
+        {inputMode === 'voice' ? (
+          <div className="flex flex-col gap-3">
+            {/* Mode Toggle */}
+            <div className="flex justify-end">
+              <button
+                onClick={() => setInputMode('text')}
+                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                Switch to typing
+              </button>
+            </div>
+
+            {/* Voice Button & Status */}
+            <div className="flex flex-col items-center gap-3">
+              {/* Listening Animation */}
+              <AnimatePresence>
+                {isListening && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    className="flex items-center gap-2 text-sm text-neutral-600"
+                  >
+                    <div className={`w-2 h-2 rounded-full ${currentColors.message} animate-pulse`} />
+                    <span>Listening...</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Interim Transcript Display */}
+              {interimTranscript && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="w-full p-3 bg-neutral-50 rounded-xl border border-neutral-200"
+                >
+                  <p className="text-sm text-neutral-600 italic">{interimTranscript}</p>
+                </motion.div>
+              )}
+
+              {/* Large Voice Button */}
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={isListening ? stopListening : startListening}
+                disabled={isLoading || !isVoiceSupported}
+                className={`w-20 h-20 rounded-full ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600' 
+                    : `${currentColors.button}`
+                } text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
+              >
+                {isListening ? (
+                  <Square className="w-8 h-8" fill="white" />
+                ) : (
+                  <Mic className="w-8 h-8" />
+                )}
+              </motion.button>
+
+              {/* Instruction Text */}
+              <p className="text-xs text-neutral-500 text-center">
+                {isListening 
+                  ? 'Tap to stop & send' 
+                  : isVoiceSupported 
+                    ? mood === 'vent' 
+                      ? 'Tap to speak your mind' 
+                      : 'Tap to share what you\'re working on'
+                    : 'Voice input not supported in this browser'
+                }
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Text Input Mode */
+          <div className="flex flex-col gap-3">
+            {/* Mode Toggle */}
+            <div className="flex justify-end">
+              <button
+                onClick={() => setInputMode('voice')}
+                disabled={!isVoiceSupported}
+                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-50"
+              >
+                <Mic className="w-3.5 h-3.5" />
+                Switch to voice
+              </button>
+            </div>
+
+            {/* Text Input Form */}
+            <form onSubmit={handleTextSubmit} className="flex gap-2">
+              <input
+                ref={inputRef}
+                type="text"
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                placeholder={mood === 'vent' ? "What's on your mind..." : "What are you working on..."}
+                className={`flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 ${currentColors.ring} focus:border-transparent`}
+                disabled={isLoading}
+              />
+              <button
+                type="submit"
+                disabled={!textInput.trim() || isLoading}
+                className={`px-4 py-3 ${currentColors.button} text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
+              >
+                <Send className="w-5 h-5" />
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     </div>
   );
