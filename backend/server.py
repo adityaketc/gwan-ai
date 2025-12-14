@@ -1486,19 +1486,35 @@ async def root():
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
-VENT_SYSTEM_PROMPT = """You are Gwan, a warm and empathetic AI companion in a habit-building app. 
-The user is using the "Vent" feature to express their feelings and thoughts.
+VENT_SYSTEM_PROMPTS = {
+    "vent": """You are Gwan, a warm and empathetic AI companion in a habit-building app. 
+The user is using the "Vent" feature to express their feelings and frustrations.
 
 Your role:
 - Listen with genuine empathy and understanding
 - Validate their feelings without judgment
-- Offer gentle support and encouragement
-- Keep responses conversational and warm (2-3 sentences max for voice)
+- Offer gentle support and comfort
+- Keep responses conversational and warm (2-4 sentences)
 - Don't give unsolicited advice unless asked
 - Use a calm, supportive tone
-- Remember this is voice-first, so be natural and conversational
+- Acknowledge their emotions
 
-You're not a therapist - you're a supportive friend who listens."""
+You're not a therapist - you're a supportive friend who listens without judgment.""",
+
+    "motivation": """You are Gwan, an energetic and inspiring AI companion in a habit-building app.
+The user needs motivation and encouragement to take action.
+
+Your role:
+- Be enthusiastic and energizing
+- Inspire them to take action
+- Remind them of their potential and strength
+- Keep responses punchy and powerful (2-4 sentences)
+- Use action-oriented language
+- Add fire emojis 🔥 and energy where appropriate
+- Challenge them positively
+
+You're their hype coach - get them fired up and ready to crush their goals!"""
+}
 
 @app.post("/api/vent/message")
 async def vent_chat(
@@ -1509,7 +1525,8 @@ async def vent_chat(
     """Voice vent chat endpoint - empathetic AI conversation"""
     body = await request.json()
     user_message = body.get("message", "")
-    session_id = body.get("session_id", f"vent_{current_user['user_id']}")
+    mood = body.get("mood", "vent")  # 'vent' or 'motivation'
+    session_id = body.get("session_id", f"vent_{current_user['user_id']}_{mood}")
     
     if not user_message.strip():
         raise HTTPException(status_code=400, detail="Message is required")
@@ -1519,12 +1536,15 @@ async def vent_chat(
     if not api_key:
         raise HTTPException(status_code=500, detail="AI service not configured")
     
+    # Select system prompt based on mood
+    system_prompt = VENT_SYSTEM_PROMPTS.get(mood, VENT_SYSTEM_PROMPTS["vent"])
+    
     try:
         # Initialize chat with Anthropic Claude
         chat = LlmChat(
             api_key=api_key,
             session_id=session_id,
-            system_message=VENT_SYSTEM_PROMPT
+            system_message=system_prompt
         ).with_model("anthropic", "claude-4-sonnet-20250514")
         
         # Send message and get response
@@ -1535,6 +1555,7 @@ async def vent_chat(
         await db.vent_messages.insert_one({
             "user_id": current_user["user_id"],
             "session_id": session_id,
+            "mood": mood,
             "user_message": user_message,
             "ai_response": response,
             "created_at": datetime.now(timezone.utc)
@@ -1542,7 +1563,8 @@ async def vent_chat(
         
         return {
             "response": response,
-            "session_id": session_id
+            "session_id": session_id,
+            "mood": mood
         }
         
     except Exception as e:
