@@ -64,6 +64,12 @@ export default {
         'xl': '1rem',
         '2xl': '1.5rem',
       },
+      ringColor: {
+        DEFAULT: 'transparent',
+      },
+      ringOffsetColor: {
+        DEFAULT: 'transparent',
+      },
     },
   },
   plugins: [],
