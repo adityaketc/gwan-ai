@@ -29,6 +29,9 @@ class VoiceService {
   private onTranscriptCallback: TranscriptCallback | null = null;
   private onErrorCallback: ErrorCallback | null = null;
   private onStateChangeCallback: StateCallback | null = null;
+  private retryCount: number = 0;
+  private maxRetries: number = 3;
+  private shouldBeListening: boolean = false;
 
   private state: VoiceState = {
     isListening: false,
@@ -67,6 +70,7 @@ class VoiceService {
 
     this.recognition.onresult = (event: SpeechRecognitionEvent) => {
       console.log('[VoiceService] Got result event');
+      this.retryCount = 0; // Reset retry count on successful result
       let finalTranscript = '';
       let interimTranscript = '';
 
@@ -93,31 +97,78 @@ class VoiceService {
 
     this.recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       console.log('[VoiceService] Recognition error:', event.error);
-      // Don't treat 'no-speech' or 'aborted' as fatal errors
+      
+      // Handle different error types
       if (event.error === 'no-speech' || event.error === 'aborted') {
         console.log('[VoiceService] Non-fatal error, ignoring');
         return;
       }
+      
+      // For network errors, retry automatically
+      if (event.error === 'network') {
+        console.log('[VoiceService] Network error, retry count:', this.retryCount);
+        if (this.retryCount < this.maxRetries && this.shouldBeListening) {
+          this.retryCount++;
+          console.log('[VoiceService] Retrying... attempt', this.retryCount);
+          setTimeout(() => {
+            if (this.shouldBeListening) {
+              this.restartRecognition();
+            }
+          }, 500 * this.retryCount); // Increasing delay
+          return;
+        }
+        // Max retries exceeded
+        const errorMessage = 'Voice recognition unavailable. Please use text input instead.';
+        this.updateState({ error: errorMessage, isListening: false });
+        this.shouldBeListening = false;
+        this.onErrorCallback?.(errorMessage);
+        return;
+      }
+      
       const errorMessage = this.getErrorMessage(event.error);
       this.updateState({ error: errorMessage, isListening: false });
+      this.shouldBeListening = false;
       this.onErrorCallback?.(errorMessage);
     };
 
     this.recognition.onend = () => {
-      console.log('[VoiceService] Recognition ended, wasListening:', this.state.isListening);
-      // Only update state if we were actually listening
-      if (this.state.isListening) {
-        this.updateState({ isListening: false, interimTranscript: '' });
+      console.log('[VoiceService] Recognition ended, shouldBeListening:', this.shouldBeListening);
+      
+      // If we should still be listening (continuous mode), restart
+      if (this.shouldBeListening && this.state.isListening) {
+        console.log('[VoiceService] Restarting recognition (continuous mode)');
+        setTimeout(() => {
+          if (this.shouldBeListening) {
+            this.restartRecognition();
+          }
+        }, 100);
+        return;
       }
+      
+      this.updateState({ isListening: false, interimTranscript: '' });
     };
 
     this.recognition.onstart = () => {
-      console.log('[VoiceService] Recognition started');
+      console.log('[VoiceService] Recognition started successfully');
       this.updateState({ isListening: true, error: null });
     };
 
     this.state.isSupported = true;
     console.log('[VoiceService] Speech recognition initialized successfully');
+  }
+
+  private restartRecognition() {
+    if (!this.recognition) return;
+    
+    try {
+      this.recognition.start();
+    } catch (error: any) {
+      if (error?.message?.includes('already started')) {
+        // Already running, that's fine
+        return;
+      }
+      console.warn('[VoiceService] Failed to restart recognition:', error);
+    }
   }
 
   private initializeSynthesis() {
