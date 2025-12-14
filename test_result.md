@@ -113,8 +113,7 @@ metadata:
   test_sequence: 2
 
 test_plan:
-  current_focus: 
-    - "Text-Only Vent Feature Flow"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
