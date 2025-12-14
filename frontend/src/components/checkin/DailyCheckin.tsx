@@ -52,10 +52,17 @@ export default function DailyCheckin({
   // Safely get streak value - prevent rendering objects directly
   const currentStreakValue = typeof streak?.currentStreak === 'number' ? streak.currentStreak : 0;
 
-  const handleComplete = () => {
-    addCheckin(createCheckinData(goal.id, userId, true, note, mood));
-    setGwanState('excited');
-    setStep('success');
+  const handleComplete = async () => {
+    try {
+      await addCheckin(createCheckinData(goal.id, userId, true, note, mood));
+      setGwanState('excited');
+      setStep('success');
+    } catch (error) {
+      console.error('Failed to save check-in:', error);
+      // Still show success to user, as it's saved locally
+      setGwanState('excited');
+      setStep('success');
+    }
   };
 
   const handleGoToShare = () => {
@@ -93,8 +100,12 @@ export default function DailyCheckin({
     setStep('skip');
   };
 
-  const handleConfirmSkip = () => {
-    addCheckin(createCheckinData(goal.id, userId, false, note, mood, skipReason));
+  const handleConfirmSkip = async () => {
+    try {
+      await addCheckin(createCheckinData(goal.id, userId, false, note, mood, skipReason));
+    } catch (error) {
+      console.error('Failed to save skip:', error);
+    }
     onClose();
     resetState();
   };
