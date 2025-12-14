@@ -30,7 +30,7 @@ class VoiceService {
   private onErrorCallback: ErrorCallback | null = null;
   private onStateChangeCallback: StateCallback | null = null;
   private retryCount: number = 0;
-  private maxRetries: number = 3;
+  private maxRetries: number = 1; // Only retry once for Web Speech API
   private shouldBeListening: boolean = false;
 
   private state: VoiceState = {
