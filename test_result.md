@@ -92,6 +92,18 @@ frontend:
         agent: "testing"
         comment: "Production testing attempted but blocked by authentication requirement. App correctly redirects to Emergent Auth (Google OAuth) which requires real user credentials. Code review confirms all fixes are properly implemented. Manual testing with authenticated user needed to verify UI behavior in production."
 
+  - task: "Text-Only Vent Feature Flow"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Vent.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Initial testing - need to verify complete Vent feature flow: floating button on Home page, mood selection UI, theme changes (purple for vent, amber for motivation), text input functionality, AI responses, and no voice/microphone errors."
+
 metadata:
   created_by: "testing_agent"
   version: "1.1"
