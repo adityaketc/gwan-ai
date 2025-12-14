@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mic, Sparkles, MessageCircle } from 'lucide-react';
+import { Heart, Sparkles, MessageCircle } from 'lucide-react';
 import { Header } from '../components/layout';
 import { Gwan } from '../components/mascot';
 import { GoalCard } from '../components/goals';
@@ -265,15 +265,15 @@ export default function Home() {
         )}
       </div>
 
-      {/* Floating Action Button - Voice Vent with Gwan */}
+      {/* Floating Action Button - Vent with Gwan */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => navigate('/vent')}
-        className="fixed bottom-24 right-5 w-14 h-14 z-50 bg-teal-500 rounded-full shadow-lg flex items-center justify-center"
+        className="fixed bottom-24 right-5 w-14 h-14 z-50 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-lg flex items-center justify-center"
         data-testid="floating-vent-btn"
       >
-        <Mic className="w-6 h-6 text-white" />
+        <Heart className="w-6 h-6 text-white" fill="white" />
       </motion.button>
 
       {/* Check-in Modal */}
