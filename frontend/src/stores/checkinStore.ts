@@ -6,7 +6,8 @@ import { checkinsAPI } from '../services/api';
 
 interface CheckinState {
   checkins: Checkin[];
-  addCheckin: (checkin: Omit<Checkin, 'id' | 'createdAt'>) => Checkin;
+  fetchCheckins: () => Promise<void>;
+  addCheckin: (checkin: Omit<Checkin, 'id' | 'createdAt'>) => Promise<Checkin>;
   updateCheckin: (id: string, updates: Partial<Checkin>) => void;
   getCheckinsByGoal: (goalId: string) => Checkin[];
   getCheckinsByDate: (date: string) => Checkin[];
