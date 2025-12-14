@@ -185,7 +185,8 @@ metadata:
   test_sequence: 2
 
 test_plan:
-  current_focus: []
+  current_focus: 
+    - "Voice-First Vent Feature Restoration"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
