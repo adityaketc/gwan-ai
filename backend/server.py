@@ -1459,6 +1459,46 @@ Your role:
 You're their hype coach - get them fired up and ready to crush their goals!"""
 }
 
+@app.post("/api/transcribe")
+async def transcribe_audio(
+    audio: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    """Transcribe audio to text using OpenAI Whisper"""
+    try:
+        # Get API key
+        api_key = os.getenv("EMERGENT_LLM_KEY")
+        if not api_key:
+            raise HTTPException(status_code=500, detail="Transcription service not configured")
+        
+        # Initialize Whisper
+        stt = OpenAISpeechToText(api_key=api_key)
+        
+        # Read audio file
+        audio_bytes = await audio.read()
+        
+        # Create a temporary file-like object
+        from io import BytesIO
+        audio_file = BytesIO(audio_bytes)
+        audio_file.name = audio.filename or "audio.webm"
+        
+        # Transcribe
+        response = await stt.transcribe(
+            file=audio_file,
+            model="whisper-1",
+            response_format="json",
+            language="en"
+        )
+        
+        return {
+            "text": response.text,
+            "success": True
+        }
+        
+    except Exception as e:
+        print(f"Transcription error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Transcription failed: {str(e)}")
+
 @app.post("/api/vent/message")
 async def vent_chat(
     request: Request,
