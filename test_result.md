@@ -173,11 +173,7 @@ metadata:
   test_sequence: 2
 
 test_plan:
-  current_focus: 
-    - "Floating Vent Button Z-Index Fix"
-    - "Chat Input UI Glitch Fix"
-    - "Bottom Navigation Spacing Fix"
-    - "Mood-Aware Vent API Endpoint"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
