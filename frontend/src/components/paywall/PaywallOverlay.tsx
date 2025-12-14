@@ -36,11 +36,11 @@ export default function PaywallOverlay({ onPaymentComplete }: PaywallOverlayProp
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      {/* Blurred/shaded overlay to make content look inaccessible */}
+      {/* Minimal black shadow overlay */}
       <div 
-        className="absolute inset-0 backdrop-blur-[2px]"
+        className="absolute inset-0"
         style={{
-          background: 'linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.95) 100%)'
+          background: 'linear-gradient(to bottom, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.4) 100%)'
         }}
       />
       
