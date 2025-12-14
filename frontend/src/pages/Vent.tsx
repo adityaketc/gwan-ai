@@ -154,14 +154,14 @@ export default function Vent() {
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-3 ${
                 message.role === 'user'
-                  ? 'bg-primary-500 text-white'
+                  ? 'bg-teal-500 text-white'
                   : 'bg-white text-neutral-800 border border-neutral-100'
               }`}
             >
               {message.role === 'assistant' && (
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-sm">🦊</span>
-                  <span className="text-xs font-medium text-primary-600">Gwan</span>
+                  <span className="text-xs font-medium text-teal-600">Gwan</span>
                 </div>
               )}
               <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
