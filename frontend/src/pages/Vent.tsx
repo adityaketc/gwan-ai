@@ -371,12 +371,12 @@ export default function Vent() {
       <div className="flex-1 overflow-y-auto px-4 py-6 space-y-4">
         {messages.length === 0 && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-12">
-            {/* Colored Mascot */}
-            <div 
-              className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: `${currentColors.mascot}20` }}
-            >
-              <span className="text-4xl">🦊</span>
+            {/* Gwan Mascot */}
+            <div className="w-20 h-20 mx-auto mb-4">
+              <Gwan 
+                state={mood === 'vent' ? 'concerned' : 'excited'} 
+                size="md" 
+              />
             </div>
             <p className="text-neutral-600 mb-2">
               {mood === 'vent' 
