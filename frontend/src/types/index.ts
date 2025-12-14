@@ -10,10 +10,13 @@ export type GwanState =
 
 // User
 export interface User {
-  id: string;
+  id?: string;
+  user_id?: string; // Backend uses this
   name: string;
   email?: string;
-  createdAt: Date;
+  picture?: string;
+  createdAt?: Date;
+  created_at?: string; // Backend uses this
   settings: UserSettings;
   onboardingComplete: boolean;
 }
