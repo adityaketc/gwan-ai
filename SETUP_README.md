@@ -48,8 +48,8 @@ Gwan is an AI-powered accountability partner app for building lasting habits. Th
 
 ### Frontend (.env)
 ```
-REACT_APP_BACKEND_URL=https://resolv-chat.preview.emergentagent.com
-VITE_BACKEND_URL=https://resolv-chat.preview.emergentagent.com
+REACT_APP_BACKEND_URL=https://gwan-connect.preview.emergentagent.com
+VITE_BACKEND_URL=https://gwan-connect.preview.emergentagent.com
 VITE_ANTHROPIC_API_KEY=<optional - for AI chat features>
 ```
 

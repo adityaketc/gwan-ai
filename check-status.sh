@@ -35,5 +35,5 @@ echo ""
 
 echo "========================================"
 echo "   Preview URL:"
-echo "   https://resolv-chat.preview.emergentagent.com"
+echo "   https://gwan-connect.preview.emergentagent.com"
 echo "========================================"

@@ -4,7 +4,7 @@ import json
 from datetime import datetime, date
 
 class ResolveAPITester:
-    def __init__(self, base_url="https://resolv-chat.preview.emergentagent.com"):
+    def __init__(self, base_url="https://gwan-connect.preview.emergentagent.com"):
         self.base_url = base_url
         self.session_token = None
         self.user_id = None
