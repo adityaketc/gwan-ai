@@ -21,28 +21,18 @@ export default function Vent() {
   const [textInput, setTextInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const { 
-    isListening, 
-    transcript, 
-    interimTranscript, 
-    isSupported,
-    error,
-    toggleListening,
-    clearTranscript
-  } = useVoice({
-    autoSubmitOnSilence: true,
-    silenceTimeout: 2000,
-    onTranscript: (text, isFinal) => {
-      if (isFinal && text.trim()) {
-        handleSendMessage(text);
-      }
-    }
-  });
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Focus input when mood is selected
+  useEffect(() => {
+    if (mood && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [mood]);
 
   // Colors based on mood
   const moodColors = {
