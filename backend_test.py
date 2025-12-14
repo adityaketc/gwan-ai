@@ -173,6 +173,41 @@ class ResolveAPITester:
             "message": "Hello Gwan"
         })
 
+    def test_cohort_endpoints_without_auth(self):
+        """Test cohort endpoints without authentication (should all fail)"""
+        print("\n=== TESTING COHORT ENDPOINTS (NO AUTH) ===")
+        
+        test_cohort_id = "cohort_test123"
+        
+        # Test cohort message endpoints
+        self.run_test("Get Cohort Messages (No Auth)", "GET", f"api/cohorts/{test_cohort_id}/messages", 401)
+        
+        self.run_test("Send Cohort Message (No Auth)", "POST", f"api/cohorts/{test_cohort_id}/messages", 401, {
+            "content": "Test message",
+            "message_type": "text"
+        })
+        
+        # Test admin add member endpoint
+        self.run_test("Add Member to Cohort (No Auth)", "POST", f"api/cohorts/{test_cohort_id}/add-member", 401, {
+            "email": "test@example.com"
+        })
+        
+        # Test cohort management endpoints
+        self.run_test("Get My Cohort (No Auth)", "GET", "api/cohorts/my-cohort", 401)
+        
+        self.run_test("Match to Cohort (No Auth)", "POST", "api/cohorts/match", 401)
+        
+        self.run_test("Update Location (No Auth)", "POST", "api/user/location", 401, {
+            "latitude": 12.9716,
+            "longitude": 77.5946
+        })
+        
+        # Test file upload endpoint
+        self.run_test("Upload File (No Auth)", "POST", "api/upload", 401)
+        
+        # Test cohort members endpoint
+        self.run_test("Get Cohort Members (No Auth)", "GET", f"api/cohorts/{test_cohort_id}/members", 401)
+
     def test_endpoint_structure(self):
         """Test that all endpoints follow the /api prefix structure"""
         print("\n=== TESTING ENDPOINT STRUCTURE ===")
