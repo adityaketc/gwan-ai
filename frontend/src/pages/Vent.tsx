@@ -80,7 +80,7 @@ export default function Vent() {
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: response.response,
+        content: (response as any).response,
         timestamp: new Date(),
       };
 
