@@ -146,6 +146,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50/50 via-white to-primary-50/30">
+      {/* Paywall Modal */}
+      {showPaywall && (
+        <PaywallModal onPaymentComplete={handlePaymentComplete} />
+      )}
+      
       <Header />
 
       <div className="px-5 pb-28">
