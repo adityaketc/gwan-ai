@@ -420,7 +420,7 @@ function GoalPath({
                                 : isCompleted
                                 ? 'bg-green-50 border-green-200'
                                 : isLocked
-                                ? 'bg-neutral-50 border-neutral-200 opacity-60'
+                                ? 'bg-neutral-100 border-neutral-300'
                                 : 'bg-white border-neutral-200 hover:shadow-sm'
                               }
                             `}
