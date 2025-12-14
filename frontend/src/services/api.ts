@@ -239,6 +239,13 @@ export const cohortAPI = {
   getMembers: async (cohortId: string) => {
     return apiCall(`/api/cohorts/${cohortId}/members`);
   },
+
+  // NEW: Quick join a cohort directly (for testing)
+  quickJoin: async (cohortId: string) => {
+    return apiCall(`/api/cohorts/quick-join/${cohortId}`, {
+      method: 'POST',
+    });
+  },
 };
 
 // File Upload API
