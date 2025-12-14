@@ -107,7 +107,7 @@ export default function Vent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-neutral-50 to-neutral-100 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-teal-50 to-slate-100 flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 bg-white border-b border-neutral-100">
         <Link to="/" className="p-2 -ml-2 rounded-full hover:bg-neutral-100 transition-colors">
@@ -115,7 +115,7 @@ export default function Vent() {
         </Link>
         <div className="text-center flex-1">
           <h1 className="font-medium text-neutral-900">Talk to Gwan</h1>
-          <p className="text-xs text-neutral-500">I'm here to listen</p>
+          <p className="text-xs text-teal-600">I'm here to listen</p>
         </div>
         <button
           onClick={() => {
@@ -125,7 +125,7 @@ export default function Vent() {
           className="p-2 rounded-full hover:bg-neutral-100 transition-colors"
         >
           {ttsEnabled ? (
-            <Volume2 className="w-5 h-5 text-primary-600" />
+            <Volume2 className="w-5 h-5 text-teal-600" />
           ) : (
             <VolumeX className="w-5 h-5 text-neutral-400" />
           )}
