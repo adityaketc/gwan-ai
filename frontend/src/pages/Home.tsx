@@ -9,9 +9,11 @@ import { DailyCheckin } from '../components/checkin';
 import AdventureHome from '../components/journey/AdventureHome';
 import { Card, Button } from '../components/ui';
 import Coachmark from '../components/ui/Coachmark';
+import { PaywallModal } from '../components/paywall';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
+import { usePaymentStore } from '../stores/paymentStore';
 import type { Goal, GwanState, Streak } from '../types';
 
 // Helper to safely get streak values - prevents rendering objects directly
