@@ -289,7 +289,7 @@ export default function GroupChat({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col h-[calc(100vh-200px)] bg-neutral-50 items-center justify-center">
+      <div className="flex flex-col h-full bg-neutral-50 items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
         <p className="text-neutral-500 mt-2">Loading messages...</p>
       </div>
@@ -297,7 +297,7 @@ export default function GroupChat({
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-200px)] bg-neutral-50">
+    <div className="flex flex-col h-full bg-neutral-50">
       {/* Chat Header with Admin Button */}
       {isAdmin && (
         <div className="bg-white border-b px-4 py-2 flex items-center justify-between">
