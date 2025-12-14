@@ -196,10 +196,35 @@ export default function Cohort() {
               <p className="text-neutral-600 text-sm mb-4">
                 Connect with people nearby who share your goals. Chat, share progress, and stay motivated together!
               </p>
-              <Button onClick={() => setShowLocationPrompt(true)} size="lg">
-                <MapPin className="w-5 h-5 mr-2" />
-                Find My Cohort
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Button onClick={() => setShowLocationPrompt(true)} size="lg">
+                  <MapPin className="w-5 h-5 mr-2" />
+                  Find My Cohort
+                </Button>
+                
+                {/* Admin Quick Join - for testing */}
+                {isAdmin && (
+                  <Button 
+                    onClick={handleQuickJoin} 
+                    size="lg" 
+                    variant="secondary"
+                    disabled={isQuickJoining}
+                  >
+                    {isQuickJoining ? (
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    ) : (
+                      <Zap className="w-5 h-5 mr-2" />
+                    )}
+                    Quick Join Test Cohort
+                  </Button>
+                )}
+              </div>
+              
+              {isAdmin && (
+                <p className="text-xs text-primary-600 mt-3">
+                  ⚡ Admin: Use Quick Join to instantly access the test cohort
+                </p>
+              )}
             </div>
           </Card>
 
