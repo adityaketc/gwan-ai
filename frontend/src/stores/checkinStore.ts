@@ -29,10 +29,12 @@ export const useCheckinStore = create<CheckinState>()(
             goal_id: checkinData.goalId,
             date: checkinData.date,
             completed: checkinData.completed,
-            note: checkinData.note,
-            mood: checkinData.mood,
-            skipReason: checkinData.skipReason,
+            note: checkinData.note || undefined,
+            mood: checkinData.mood || undefined,
+            skipReason: checkinData.skipReason || undefined,
           };
+          
+          console.log('Creating check-in with data:', backendData);
           
           // Call backend API to create check-in
           const savedCheckin = await checkinsAPI.create(backendData);
@@ -51,8 +53,9 @@ export const useCheckinStore = create<CheckinState>()(
           };
           set((state) => ({ checkins: [...state.checkins, newCheckin] }));
           return newCheckin;
-        } catch (error) {
+        } catch (error: any) {
           console.error('Failed to create check-in:', error);
+          console.error('Error details:', error.message, error.response);
           // Fallback to local-only if API fails
           const newCheckin: Checkin = {
             ...checkinData,
