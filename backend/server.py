@@ -1084,10 +1084,17 @@ async def quick_join_cohort(
     db=Depends(get_database)
 ):
     """Quick join a cohort directly (for admin/testing purposes)"""
+    print(f"[DEBUG] quick_join_cohort called with cohort_id: {cohort_id}")
+    
     # Check if cohort exists
     cohort = await db.cohorts.find_one({"cohort_id": cohort_id}, {"_id": 0})
+    print(f"[DEBUG] Cohort lookup result: {cohort is not None}")
+    
     if not cohort:
-        raise HTTPException(status_code=404, detail="Cohort not found")
+        # List all cohorts for debugging
+        all_cohorts = await db.cohorts.find({}, {"cohort_id": 1, "_id": 0}).to_list(10)
+        print(f"[DEBUG] Available cohorts: {[c.get('cohort_id') for c in all_cohorts]}")
+        raise HTTPException(status_code=404, detail=f"Cohort not found: {cohort_id}")
     
     # Check if user is already in this cohort
     member_ids = [m.get("user_id") for m in cohort.get("members", [])]
