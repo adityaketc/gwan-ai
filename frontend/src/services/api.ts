@@ -150,6 +150,24 @@ export const ventAPI = {
       body: JSON.stringify({ message, mood }),
     });
   },
+  
+  transcribeAudio: async (audioBlob: Blob) => {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'audio.webm');
+    
+    const response = await fetch(`${API_URL}/api/transcribe`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Transcription failed' }));
+      throw new Error(error.detail || 'Transcription failed');
+    }
+    
+    return response.json();
+  },
 };
 
 // Onboarding AI API - conversational goal setting
