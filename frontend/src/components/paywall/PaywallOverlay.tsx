@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Check, Crown, Gift, Lock } from 'lucide-react';
+import { Sparkles, Check, Crown, Gift } from 'lucide-react';
 import { Button } from '../ui';
 import confetti from 'canvas-confetti';
 
@@ -35,28 +35,21 @@ export default function PaywallOverlay({ onPaymentComplete }: PaywallOverlayProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end pointer-events-none">
-      {/* Semi-transparent overlay - allows content to be seen */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-auto" />
-      
-      {/* Lock indicator at top */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="absolute top-20 left-0 right-0 flex justify-center pointer-events-none"
-      >
-        <div className="bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg flex items-center gap-2">
-          <Lock className="w-4 h-4 text-primary-600" />
-          <span className="text-sm font-medium text-neutral-800">Premium Content</span>
-        </div>
-      </motion.div>
+    <div className="fixed inset-0 z-50 flex flex-col justify-end">
+      {/* Blurred/shaded overlay to make content look inaccessible */}
+      <div 
+        className="absolute inset-0 backdrop-blur-[2px]"
+        style={{
+          background: 'linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.95) 100%)'
+        }}
+      />
       
       {/* Bottom Sheet */}
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-        className="relative bg-white rounded-t-3xl shadow-2xl pointer-events-auto"
+        className="relative bg-white rounded-t-3xl shadow-2xl"
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-2">
@@ -70,7 +63,7 @@ export default function PaywallOverlay({ onPaymentComplete }: PaywallOverlayProp
               <Crown className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-neutral-900">Unlock Resolv Premium</h2>
+              <h2 className="text-lg font-bold text-neutral-900">Unlock Gwan Premium</h2>
               <p className="text-sm text-neutral-500">Get full access to your journey</p>
             </div>
           </div>
@@ -124,7 +117,7 @@ export default function PaywallOverlay({ onPaymentComplete }: PaywallOverlayProp
                   <Check className="w-7 h-7 text-green-600" />
                 </motion.div>
                 <h3 className="text-base font-bold text-neutral-900">Payment Successful!</h3>
-                <p className="text-neutral-600 text-sm">Welcome to Premium</p>
+                <p className="text-neutral-600 text-sm">Welcome to Gwan Premium</p>
               </motion.div>
             ) : (
               <motion.div key="button">
