@@ -1480,6 +1480,89 @@ async def ai_health_check():
 async def root():
     return {"message": "Gwan API - Your AI accountability partner"}
 
+# ============================================
+# VOICE VENT FEATURE
+# ============================================
+
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+VENT_SYSTEM_PROMPT = """You are Gwan, a warm and empathetic AI companion in a habit-building app. 
+The user is using the "Vent" feature to express their feelings and thoughts.
+
+Your role:
+- Listen with genuine empathy and understanding
+- Validate their feelings without judgment
+- Offer gentle support and encouragement
+- Keep responses conversational and warm (2-3 sentences max for voice)
+- Don't give unsolicited advice unless asked
+- Use a calm, supportive tone
+- Remember this is voice-first, so be natural and conversational
+
+You're not a therapist - you're a supportive friend who listens."""
+
+@app.post("/api/vent/chat")
+async def vent_chat(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Voice vent chat endpoint - empathetic AI conversation"""
+    body = await request.json()
+    user_message = body.get("message", "")
+    session_id = body.get("session_id", f"vent_{current_user['user_id']}")
+    
+    if not user_message.strip():
+        raise HTTPException(status_code=400, detail="Message is required")
+    
+    # Get API key
+    api_key = os.getenv("EMERGENT_LLM_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="AI service not configured")
+    
+    try:
+        # Initialize chat with Anthropic Claude
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=session_id,
+            system_message=VENT_SYSTEM_PROMPT
+        ).with_model("anthropic", "claude-4-sonnet-20250514")
+        
+        # Send message and get response
+        message = UserMessage(text=user_message)
+        response = await chat.send_message(message)
+        
+        # Store in database for history (optional)
+        await db.vent_messages.insert_one({
+            "user_id": current_user["user_id"],
+            "session_id": session_id,
+            "user_message": user_message,
+            "ai_response": response,
+            "created_at": datetime.now(timezone.utc)
+        })
+        
+        return {
+            "response": response,
+            "session_id": session_id
+        }
+        
+    except Exception as e:
+        print(f"Vent chat error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"AI service error: {str(e)}")
+
+@app.get("/api/vent/history")
+async def get_vent_history(
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database),
+    limit: int = 20
+):
+    """Get user's vent chat history"""
+    messages = await db.vent_messages.find(
+        {"user_id": current_user["user_id"]},
+        {"_id": 0}
+    ).sort("created_at", -1).limit(limit).to_list(length=limit)
+    
+    return {"messages": messages}
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)
