@@ -108,7 +108,7 @@ agent_communication:
   - agent: "main"
     message: "Implemented new Duolingo-style Adventure Path Home Page. Key changes: 1) AdventureHome.tsx completely redesigned with collapsible goal cards and vertical adventure path, 2) Home.tsx simplified - removed list/journey toggle, large Gwan section, and redundant 'This Week' sections, 3) Each goal shows as an expandable card with progress bar and streak, 4) When expanded, shows vertical scrollable path with day nodes alternating left/right, 5) Phase and week dividers included, 6) Current task has pulsing animation, 7) Completed tasks show checkmarks, locked tasks show lock icons. NEEDS FRONTEND TESTING with authenticated user."
   - agent: "testing"
-    message: "Starting AI chat functionality testing as requested. Will test: 1) Access to AI onboarding, 2) Chat interface loading, 3) Message interaction with real AI responses, 4) Conversation flow. Production URL: https://squad-match-1.preview.emergentagent.com"
+    message: "Starting AI chat functionality testing as requested. Will test: 1) Access to AI onboarding, 2) Chat interface loading, 3) Message interaction with real AI responses, 4) Conversation flow. Production URL: https://resolv-chat.preview.emergentagent.com"
   - agent: "testing"
     message: "TESTING COMPLETED: AI chat functionality is mostly working. ✅ UI components load correctly, ✅ Navigation works, ✅ Message sending works, ✅ Conversation flow maintained. ❌ CRITICAL ISSUE: Anthropic API key has insufficient credits preventing real AI responses. The app falls back to error handling but users won't get AI responses until credits are added to the Anthropic account."
   - agent: "testing"

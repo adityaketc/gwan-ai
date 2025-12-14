@@ -35,5 +35,5 @@ echo ""
 
 echo "========================================"
 echo "   Preview URL:"
-echo "   https://squad-match-1.preview.emergentagent.com"
+echo "   https://resolv-chat.preview.emergentagent.com"
 echo "========================================"
