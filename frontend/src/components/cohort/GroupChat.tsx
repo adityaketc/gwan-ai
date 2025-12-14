@@ -495,8 +495,8 @@ export default function GroupChat({
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendText()}
                 placeholder="Type a message..."
                 disabled={isSending}
-                className="flex-1 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-neutral-900 placeholder:text-neutral-500 text-sm"
-                style={{ boxShadow: 'none' }}
+                className="chat-input flex-1 bg-transparent border-0 outline-0 focus:outline-0 focus:ring-0 focus:border-0 text-neutral-900 placeholder:text-neutral-500 text-sm"
+                style={{ outline: 'none', boxShadow: 'none', border: 'none' }}
               />
             </div>
 
