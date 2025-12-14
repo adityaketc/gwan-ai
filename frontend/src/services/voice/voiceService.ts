@@ -98,27 +98,45 @@ class VoiceService {
     this.recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       console.log('[VoiceService] Recognition error:', event.error);
       
-      // Handle different error types
-      if (event.error === 'no-speech' || event.error === 'aborted') {
-        console.log('[VoiceService] Non-fatal error, ignoring');
+      // Handle different error types - be more permissive
+      if (event.error === 'no-speech') {
+        console.log('[VoiceService] No speech detected, stopping gracefully');
+        this.shouldBeListening = false;
+        this.updateState({ isListening: false });
         return;
       }
       
-      // For network errors, retry automatically
+      if (event.error === 'aborted') {
+        console.log('[VoiceService] Recognition aborted (user stopped)');
+        return;
+      }
+      
+      // For network errors, try once more then give up gracefully
       if (event.error === 'network') {
-        console.log('[VoiceService] Network error, retry count:', this.retryCount);
-        if (this.retryCount < this.maxRetries && this.shouldBeListening) {
+        console.log('[VoiceService] Network error - this often means permissions or initialization issue');
+        if (this.retryCount === 0 && this.shouldBeListening) {
           this.retryCount++;
-          console.log('[VoiceService] Retrying... attempt', this.retryCount);
+          console.log('[VoiceService] Trying once more...');
           setTimeout(() => {
             if (this.shouldBeListening) {
               this.restartRecognition();
             }
-          }, 500 * this.retryCount); // Increasing delay
+          }, 300);
           return;
         }
-        // Max retries exceeded
-        const errorMessage = 'Voice recognition unavailable. Please use text input instead.';
+        // After one retry, report the real issue
+        const errorMessage = event.error === 'network' 
+          ? 'Could not start voice recognition. Check microphone permissions or try recording mode instead.'
+          : this.getErrorMessage(event.error);
+        this.updateState({ error: errorMessage, isListening: false });
+        this.shouldBeListening = false;
+        this.onErrorCallback?.(errorMessage);
+        return;
+      }
+      
+      // For not-allowed, give clear guidance
+      if (event.error === 'not-allowed') {
+        const errorMessage = 'Microphone access denied. Please allow microphone access in your browser settings.';
         this.updateState({ error: errorMessage, isListening: false });
         this.shouldBeListening = false;
         this.onErrorCallback?.(errorMessage);
