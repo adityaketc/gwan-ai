@@ -169,8 +169,13 @@ class VoiceService {
   }
 
   stopListening(): void {
+    console.log('[VoiceService] stopListening called, isListening:', this.state.isListening);
     if (this.recognition && this.state.isListening) {
-      this.recognition.stop();
+      try {
+        this.recognition.stop();
+      } catch (e) {
+        console.warn('[VoiceService] Error stopping recognition:', e);
+      }
     }
   }
 
