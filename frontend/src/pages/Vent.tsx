@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Flame, Heart, Send, Mic, Square, Keyboard } from 'lucide-react';
+import { ArrowLeft, Flame, Heart, Send, Mic, Square, Keyboard, AlertCircle } from 'lucide-react';
 import { ventAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
+import { useVoice } from '../hooks/useVoice';
 
 type Mood = 'vent' | 'motivation' | null;
 
@@ -21,6 +22,8 @@ export default function Vent() {
   const [textInput, setTextInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
+  const [voiceMethod, setVoiceMethod] = useState<'webspeech' | 'whisper'>('webspeech');
+  const [showMethodSwitch, setShowMethodSwitch] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -28,6 +31,23 @@ export default function Vent() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const webSpeechFailCountRef = useRef(0);
+
+  // Web Speech API hook
+  const {
+    isListening,
+    transcript,
+    interimTranscript,
+    startListening,
+    stopListening,
+    clearTranscript,
+    isSupported: isWebSpeechSupported,
+    error: webSpeechError,
+  } = useVoice({
+    continuous: false,
+    autoSubmitOnSilence: true,
+    silenceTimeout: 2000,
+  });
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -40,7 +60,28 @@ export default function Vent() {
     }
   }, [mood, inputMode]);
 
-  // Update recording time
+  // Handle Web Speech transcript
+  useEffect(() => {
+    if (transcript && !isListening && voiceMethod === 'webspeech') {
+      handleSendMessage(transcript);
+      clearTranscript();
+      webSpeechFailCountRef.current = 0; // Reset fail count on success
+    }
+  }, [transcript, isListening, voiceMethod]);
+
+  // Handle Web Speech errors - offer fallback after 2 failures
+  useEffect(() => {
+    if (webSpeechError && voiceMethod === 'webspeech') {
+      console.error('Web Speech error:', webSpeechError);
+      webSpeechFailCountRef.current += 1;
+      
+      if (webSpeechFailCountRef.current >= 2) {
+        setShowMethodSwitch(true);
+      }
+    }
+  }, [webSpeechError, voiceMethod]);
+
+  // Update recording time for Whisper method
   useEffect(() => {
     if (isRecording) {
       recordingTimerRef.current = setInterval(() => {
