@@ -1,10 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Flame, Heart } from 'lucide-react';
-import { useVoice } from '../hooks/useVoice';
-import VoiceButton from '../components/voice/VoiceButton';
-import TranscriptDisplay from '../components/voice/TranscriptDisplay';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Flame, Heart, Send } from 'lucide-react';
 import { ventAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
 
