@@ -144,10 +144,10 @@ export const chatAPI = {
 
 // Venting API - empathetic listening mode
 export const ventAPI = {
-  sendMessage: async (message: string, history: any[] = []) => {
+  sendMessage: async (message: string, mood: 'vent' | 'motivation' = 'vent') => {
     return apiCall('/api/vent/message', {
       method: 'POST',
-      body: JSON.stringify({ message, history }),
+      body: JSON.stringify({ message, mood }),
     });
   },
 };
