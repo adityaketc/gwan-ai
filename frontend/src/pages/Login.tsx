@@ -66,18 +66,14 @@ export default function Login() {
         </div>
 
         {/* Features */}
-        <div className="mt-8 grid grid-cols-3 gap-4 text-center">
+        <div className="mt-8 grid grid-cols-2 gap-6 text-center">
           <div>
-            <div className="text-2xl mb-1">🎯</div>
-            <p className="text-xs text-neutral-600">Track Goals</p>
+            <div className="text-2xl mb-1">🤖</div>
+            <p className="text-xs text-neutral-600 font-medium">AI Guided Journeys</p>
           </div>
           <div>
-            <div className="text-2xl mb-1">🔥</div>
-            <p className="text-xs text-neutral-600">Build Streaks</p>
-          </div>
-          <div>
-            <div className="text-2xl mb-1">💬</div>
-            <p className="text-xs text-neutral-600">AI Support</p>
+            <div className="text-2xl mb-1">👥</div>
+            <p className="text-xs text-neutral-600 font-medium">Goal Focused Groups</p>
           </div>
         </div>
       </div>
