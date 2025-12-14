@@ -137,7 +137,8 @@ export default function Home() {
   };
 
   const handleTaskClick = (goalId: string, _dayNumber: number) => {
-    const goal = goals.find(g => g.id === goalId);
+    // Find goal by either id or goal_id
+    const goal = goals.find(g => g.id === goalId || g.goal_id === goalId);
     if (goal) {
       setSelectedGoal(goal);
       setShowCheckin(true);
