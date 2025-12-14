@@ -293,8 +293,8 @@ export default function Vent() {
             className="text-center mb-8"
           >
             {/* Gwan Mascot */}
-            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-neutral-200 to-neutral-300 flex items-center justify-center">
-              <span className="text-5xl">🦊</span>
+            <div className="w-24 h-24 mx-auto mb-6">
+              <Gwan state="playful" size="md" />
             </div>
             <h2 className="text-xl font-semibold text-neutral-900 mb-2">
               Hey {user?.name?.split(' ')[0] || 'there'} 👋
