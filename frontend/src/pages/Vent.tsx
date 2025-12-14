@@ -195,8 +195,15 @@ export default function Vent() {
 
       {/* Input Area */}
       <div className="bg-white border-t border-neutral-200 p-4">
+        {/* Error Message */}
+        {error && (
+          <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+            <p className="text-sm text-amber-800">{error}</p>
+          </div>
+        )}
+        
         {/* Voice Input */}
-        {isSupported && (
+        {isSupported && !error && (
           <div className="mb-4">
             <div className="flex flex-col items-center gap-4">
               <VoiceButton
@@ -222,9 +229,10 @@ export default function Vent() {
             type="text"
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
-            placeholder={isSupported ? "Or type here..." : "Type your message..."}
+            placeholder={error ? "Type your message here..." : (isSupported ? "Or type here..." : "Type your message...")}
             className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-teal-400"
             disabled={isLoading}
+            autoFocus={!!error}
           />
           <button
             type="submit"
@@ -234,6 +242,19 @@ export default function Vent() {
             Send
           </button>
         </form>
+        
+        {/* Retry voice button when there's an error */}
+        {error && isSupported && (
+          <button
+            onClick={() => {
+              clearTranscript();
+              toggleListening();
+            }}
+            className="mt-3 text-sm text-teal-600 hover:text-teal-700 w-full text-center"
+          >
+            Try voice again
+          </button>
+        )}
       </div>
     </div>
   );
