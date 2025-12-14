@@ -54,7 +54,9 @@ export default function DailyCheckin({
 
   const handleComplete = async () => {
     try {
-      await addCheckin(createCheckinData(goal.id, userId, true, note, mood));
+      // Use goal_id if available, fallback to id
+      const goalId = goal.goal_id || goal.id;
+      await addCheckin(createCheckinData(goalId, userId, true, note, mood));
       setGwanState('excited');
       setStep('success');
     } catch (error) {
@@ -102,7 +104,9 @@ export default function DailyCheckin({
 
   const handleConfirmSkip = async () => {
     try {
-      await addCheckin(createCheckinData(goal.id, userId, false, note, mood, skipReason));
+      // Use goal_id if available, fallback to id
+      const goalId = goal.goal_id || goal.id;
+      await addCheckin(createCheckinData(goalId, userId, false, note, mood, skipReason));
     } catch (error) {
       console.error('Failed to save skip:', error);
     }
