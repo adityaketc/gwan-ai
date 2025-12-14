@@ -205,7 +205,7 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
     });
   });
   
-  // If no days generated, return personalized default
+  // If no days generated, return personalized default starting from TODAY
   if (days.length === 0) {
     return Array.from({ length: Math.min(21, totalDays) }, (_, i) => ({
       day: i + 1,
@@ -215,7 +215,8 @@ function generateDaysFromGoal(goal: Goal): DayNode[] {
         day: 'numeric' 
       }),
       task: getPersonalizedTask(goal.name, i + 1, totalDays),
-      status: (i < 3 ? 'completed' : i === 3 ? 'current' : 'locked') as 'completed' | 'current' | 'locked',
+      // First day (today) is current, rest are locked
+      status: (i === 0 ? 'current' : 'locked') as 'completed' | 'current' | 'locked',
       isWeekStart: i % 7 === 0,
       weekTheme: i === 0 ? 'Week 1: Getting Started' : i === 7 ? 'Week 2: Building Momentum' : i === 14 ? 'Week 3: Pushing Further' : undefined,
     }));
