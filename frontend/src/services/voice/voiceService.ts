@@ -213,7 +213,10 @@ class VoiceService {
 
   async startListening(): Promise<void> {
     if (!this.recognition) throw new Error('Speech recognition not supported');
-    if (this.state.isListening) return;
+    if (this.state.isListening) {
+      console.log('[VoiceService] Already listening, ignoring duplicate start');
+      return;
+    }
     
     // Reset state
     this.retryCount = 0;
@@ -224,18 +227,24 @@ class VoiceService {
       // Stop any ongoing recognition first
       try {
         this.recognition.abort();
+        await new Promise(resolve => setTimeout(resolve, 50));
       } catch (e) {
         // Ignore abort errors
       }
       
-      // Small delay before starting
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
+      console.log('[VoiceService] Starting speech recognition...');
       this.recognition.start();
-      console.log('[VoiceService] Recognition start requested');
     } catch (error: any) {
-      console.warn('[VoiceService] Recognition start error:', error?.message || error);
-      // If already started, that's fine
+      const errorMsg = error?.message || String(error);
+      console.warn('[VoiceService] Recognition start error:', errorMsg);
+      
+      // If already started, that's actually OK - just ignore
+      if (errorMsg.includes('already started')) {
+        console.log('[VoiceService] Recognition already active, continuing...');
+        return;
+      }
+      
+      // For other errors, report them
       if (error?.message?.includes('already started')) {
         return;
       }
