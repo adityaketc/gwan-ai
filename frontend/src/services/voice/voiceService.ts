@@ -198,6 +198,8 @@ class VoiceService {
     if (this.state.isListening) return;
     
     // Reset state
+    this.retryCount = 0;
+    this.shouldBeListening = true;
     this.updateState({ transcript: '', interimTranscript: '', error: null });
     
     try {
@@ -212,19 +214,22 @@ class VoiceService {
       await new Promise(resolve => setTimeout(resolve, 100));
       
       this.recognition.start();
-      console.log('[VoiceService] Recognition started');
+      console.log('[VoiceService] Recognition start requested');
     } catch (error: any) {
       console.warn('[VoiceService] Recognition start error:', error?.message || error);
       // If already started, that's fine
       if (error?.message?.includes('already started')) {
         return;
       }
+      this.shouldBeListening = false;
       throw error;
     }
   }
 
   stopListening(): void {
     console.log('[VoiceService] stopListening called, isListening:', this.state.isListening);
+    this.shouldBeListening = false;
+    this.retryCount = 0;
     if (this.recognition && this.state.isListening) {
       try {
         this.recognition.stop();
@@ -232,6 +237,7 @@ class VoiceService {
         console.warn('[VoiceService] Error stopping recognition:', e);
       }
     }
+    this.updateState({ isListening: false, interimTranscript: '' });
   }
 
   async speak(text: string, options: { rate?: number; pitch?: number } = {}): Promise<void> {
