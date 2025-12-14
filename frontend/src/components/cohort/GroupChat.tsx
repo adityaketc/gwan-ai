@@ -245,29 +245,6 @@ export default function GroupChat({
     mediaRecorderRef.current = null;
   };
 
-  // Toggle audio playback
-  const toggleAudioPlayback = (messageId: string, audioUrl: string) => {
-    let audio = audioElementsRef.current.get(messageId);
-    
-    if (!audio) {
-      audio = new Audio(audioUrl);
-      audio.onended = () => setPlayingAudioId(null);
-      audioElementsRef.current.set(messageId, audio);
-    }
-
-    if (playingAudioId === messageId) {
-      audio.pause();
-      setPlayingAudioId(null);
-    } else {
-      // Pause any currently playing audio
-      audioElementsRef.current.forEach((a, id) => {
-        if (id !== messageId) a.pause();
-      });
-      audio.play();
-      setPlayingAudioId(messageId);
-    }
-  };
-
   // Format time
   const formatTime = (dateString: string) => {
     try {
