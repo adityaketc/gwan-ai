@@ -265,7 +265,7 @@ export default function Cohort() {
 
   // Main cohort view with group chat
   return (
-    <div className="h-screen bg-app-primary flex flex-col pb-16">
+    <div className="fixed inset-0 bg-app-primary flex flex-col" style={{ bottom: '64px' }}>
       {/* Header */}
       <div className="bg-white border-b sticky top-0 z-10 flex-shrink-0">
         <div className="max-w-3xl mx-auto px-4 py-3">
