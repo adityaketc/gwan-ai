@@ -391,44 +391,33 @@ export default function Vent() {
 
             {/* Voice Button & Status */}
             <div className="flex flex-col items-center gap-3">
-              {/* Listening Animation */}
+              {/* Recording Animation */}
               <AnimatePresence>
-                {isListening && (
+                {isRecording && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="flex items-center gap-2 text-sm text-neutral-600"
                   >
-                    <div className={`w-2 h-2 rounded-full ${currentColors.message} animate-pulse`} />
-                    <span>Listening...</span>
+                    <div className={`w-2 h-2 rounded-full bg-red-500 animate-pulse`} />
+                    <span>Recording... {formatRecordingTime(recordingTime)}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              {/* Interim Transcript Display */}
-              {interimTranscript && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="w-full p-3 bg-neutral-50 rounded-xl border border-neutral-200"
-                >
-                  <p className="text-sm text-neutral-600 italic">{interimTranscript}</p>
-                </motion.div>
-              )}
-
               {/* Large Voice Button */}
               <motion.button
                 whileTap={{ scale: 0.95 }}
-                onClick={isListening ? stopListening : startListening}
-                disabled={isLoading || !isVoiceSupported}
+                onClick={isRecording ? stopRecording : startRecording}
+                disabled={isLoading}
                 className={`w-20 h-20 rounded-full ${
-                  isListening 
+                  isRecording 
                     ? 'bg-red-500 hover:bg-red-600' 
                     : `${currentColors.button}`
                 } text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
               >
-                {isListening ? (
+                {isRecording ? (
                   <Square className="w-8 h-8" fill="white" />
                 ) : (
                   <Mic className="w-8 h-8" />
@@ -437,13 +426,13 @@ export default function Vent() {
 
               {/* Instruction Text */}
               <p className="text-xs text-neutral-500 text-center">
-                {isListening 
-                  ? 'Tap to stop & send' 
-                  : isVoiceSupported 
-                    ? mood === 'vent' 
+                {isRecording 
+                  ? 'Tap to stop & transcribe' 
+                  : isLoading
+                    ? 'Processing...'
+                    : mood === 'vent' 
                       ? 'Tap to speak your mind' 
                       : 'Tap to share what you\'re working on'
-                    : 'Voice input not supported in this browser'
                 }
               </p>
             </div>
@@ -455,8 +444,7 @@ export default function Vent() {
             <div className="flex justify-end">
               <button
                 onClick={() => setInputMode('voice')}
-                disabled={!isVoiceSupported}
-                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors"
               >
                 <Mic className="w-3.5 h-3.5" />
                 Switch to voice
