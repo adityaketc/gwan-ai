@@ -359,30 +359,11 @@ export default function GroupChat({
 
                     {/* Audio Message */}
                     {message.message_type === 'audio' && message.audio_url && (
-                      <div className="flex items-center gap-3 min-w-[180px]">
-                        <button
-                          onClick={() => toggleAudioPlayback(message.message_id, message.audio_url!.startsWith('http') ? message.audio_url! : `${window.location.origin}${message.audio_url}`)}
-                          className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${
-                            isOwn ? 'bg-white/20 hover:bg-white/30' : 'bg-primary-100 hover:bg-primary-200'
-                          }`}
-                        >
-                          {playingAudioId === message.message_id ? (
-                            <Pause className={`w-5 h-5 ${isOwn ? 'text-white' : 'text-primary-600'}`} />
-                          ) : (
-                            <Play className={`w-5 h-5 ${isOwn ? 'text-white' : 'text-primary-600'}`} />
-                          )}
-                        </button>
-                        <div className="flex-1">
-                          <div className={`h-1 rounded-full ${isOwn ? 'bg-white/30' : 'bg-neutral-200'}`}>
-                            <div className={`h-1 rounded-full w-0 ${isOwn ? 'bg-white' : 'bg-primary-500'}`} />
-                          </div>
-                          {message.audio_duration && (
-                            <span className={`text-xs mt-1 block ${isOwn ? 'text-white/80' : 'text-neutral-500'}`}>
-                              {formatDuration(Math.round(message.audio_duration))}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <AudioPlayer
+                        audioUrl={message.audio_url.startsWith('http') ? message.audio_url : `${window.location.origin}${message.audio_url}`}
+                        duration={message.audio_duration}
+                        isOwn={isOwn}
+                      />
                     )}
                   </div>
 
