@@ -167,6 +167,18 @@ frontend:
         agent: "testing"
         comment: "✅ CODE REVIEW VERIFIED: Backend endpoint consolidation completed correctly. Only one /api/vent/message endpoint exists in server.py (lines 1461-1514) with proper mood parameter handling. VENT_SYSTEM_PROMPTS dictionary (lines 1431-1459) contains both 'vent' and 'motivation' prompts for mood-aware responses. Duplicate endpoint issue resolved."
 
+  - task: "Voice-First Vent Feature Restoration"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Vent.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Initial testing - need to verify restored voice-first Vent feature: 1) Heart icon with purple-pink gradient on Home page, 2) Voice input as primary method in Vent chat, 3) Toggle between voice/text modes, 4) Voice recognition functionality using Web Speech API, 5) Voice input works in both vent and motivation moods"
+
 metadata:
   created_by: "testing_agent"
   version: "1.1"
