@@ -1077,6 +1077,72 @@ async def get_my_cohort(
     
     return {"cohort": cohort}
 
+@app.post("/api/cohorts/quick-join/{cohort_id}")
+async def quick_join_cohort(
+    cohort_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Quick join a cohort directly (for admin/testing purposes)"""
+    # Check if cohort exists
+    cohort = await db.cohorts.find_one({"cohort_id": cohort_id}, {"_id": 0})
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Cohort not found")
+    
+    # Check if user is already in this cohort
+    member_ids = [m.get("user_id") for m in cohort.get("members", [])]
+    if current_user["user_id"] in member_ids:
+        # Already a member, just update cohort_data
+        await db.users.update_one(
+            {"user_id": current_user["user_id"]},
+            {"$set": {
+                "cohort_data": {
+                    "cohort_id": cohort_id,
+                    "joined_at": datetime.now(timezone.utc),
+                    "is_active": True
+                }
+            }}
+        )
+        return {"success": True, "message": "Already a member", "cohort": cohort}
+    
+    # Get user's goal for habit info
+    user_goal = await db.goals.find_one(
+        {"user_id": current_user["user_id"], "isActive": True},
+        {"_id": 0}
+    )
+    
+    # Add user to cohort
+    new_member = {
+        "user_id": current_user["user_id"],
+        "name": current_user.get("name", "Member"),
+        "emoji": user_goal.get("emoji", "🎯") if user_goal else "🎯",
+        "habit": user_goal.get("name", "general") if user_goal else "general",
+        "joined_at": datetime.now(timezone.utc),
+        "streak": 0
+    }
+    
+    await db.cohorts.update_one(
+        {"cohort_id": cohort_id},
+        {
+            "$push": {"members": new_member},
+            "$inc": {"member_count": 1}
+        }
+    )
+    
+    # Update user's cohort assignment
+    await db.users.update_one(
+        {"user_id": current_user["user_id"]},
+        {"$set": {
+            "cohort_data": {
+                "cohort_id": cohort_id,
+                "joined_at": datetime.now(timezone.utc),
+                "is_active": True
+            }
+        }}
+    )
+    
+    return {"success": True, "message": f"Joined {cohort['name']}", "cohort": cohort}
+
 @app.get("/api/cohorts/{cohort_id}/posts")
 async def get_cohort_posts(
     cohort_id: str,
