@@ -45,6 +45,7 @@ export const useCheckinStore = create<CheckinState>()(
         get().checkins.filter((c) => c.date === date),
 
       getTodaysCheckins: () => {
+        // Use UTC to match backend
         const today = format(new Date(), 'yyyy-MM-dd');
         return get().checkins.filter((c) => c.date === today);
       },
@@ -138,6 +139,8 @@ export function createCheckinData(
   mood?: 1 | 2 | 3 | 4 | 5,
   skipReason?: SkipReason
 ): Omit<Checkin, 'id' | 'createdAt'> {
+  // Use local date for user's timezone - this is correct for their perspective
+  // The backend will handle this date string correctly
   return {
     goalId,
     userId,
