@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Check, Crown, Gift } from 'lucide-react';
-import { Button } from '../ui';
 import confetti from 'canvas-confetti';
 
 interface PaywallOverlayProps {
