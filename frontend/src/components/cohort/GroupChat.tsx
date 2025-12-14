@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Image as ImageIcon, Mic, MicOff, Loader2, Play, Pause, UserPlus, X, Square } from 'lucide-react';
+import { Send, Image as ImageIcon, Mic, Loader2, UserPlus, X, Square } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { cohortAPI, uploadAPI } from '../../services/api';
+import AudioPlayer from './AudioPlayer';
 
 interface Message {
   message_id: string;
