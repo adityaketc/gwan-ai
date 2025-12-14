@@ -107,6 +107,54 @@ frontend:
         agent: "testing"
         comment: "✅ PASSED: Vent feature working correctly. ✅ Direct navigation to /vent works, ✅ Mood selection UI functional with both 'I need to vent' and 'I need motivation' buttons, ✅ Purple theme for vent mode (header: 'Venting Session'), ✅ Amber theme for motivation mode (header: 'Motivation Boost'), ✅ Text input with different placeholders per mood, ✅ AI responses working properly, ✅ Back navigation between moods. ❌ Minor: Floating button on Home page blocked by paywall overlay, but direct navigation works. ❌ Backend issue: Duplicate /api/vent/message endpoints - mood parameter not handled by first endpoint."
 
+  - task: "Floating Vent Button Z-Index Fix"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Home.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Testing floating vent button z-index fix (z-30 → z-50) to ensure it's clickable above paywall overlay"
+
+  - task: "Chat Input UI Glitch Fix"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/cohort/GroupChat.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Testing chat input UI fixes - removed focus border and adjusted padding for better user experience"
+
+  - task: "Bottom Navigation Spacing Fix"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/layout/BottomNav.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Testing bottom navigation spacing improvements - using justify-around with px-4 padding for better distribution"
+
+  - task: "Mood-Aware Vent API Endpoint"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Testing backend fix - removed duplicate /api/vent/message endpoint, now only mood-aware version exists"
+
 metadata:
   created_by: "testing_agent"
   version: "1.1"
