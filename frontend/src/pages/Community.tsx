@@ -191,7 +191,7 @@ export default function Community() {
       )}
 
       {/* Filter Toggle */}
-      <div className="absolute top-20 left-4 right-4 z-30">
+      <div className="absolute top-28 left-4 right-4 z-30">
         <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
