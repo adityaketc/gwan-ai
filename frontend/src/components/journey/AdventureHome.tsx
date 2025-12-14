@@ -362,7 +362,7 @@ function GoalPath({
                   const isLocked = day.status === 'locked';
 
                   return (
-                    <div key={idx}>
+                    <div key={`${goal.id}-day-${day.day}-${idx}`}>
                       {/* Phase indicator */}
                       {day.phaseName && (
                         <motion.div
