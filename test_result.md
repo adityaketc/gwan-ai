@@ -115,6 +115,8 @@ agent_communication:
     message: "IMPROVED AI ONBOARDING CHAT FLOW TESTING COMPLETED: ✅ All improvements working correctly. The AI prompt is now concise (2-3 exchanges max), blank message display issue is fixed, enhanced completion animation works with Gwan character and success message. Tested with scenario 'I want to read more books' - conversation completed in 2 exchanges with goal creation and proper redirect flow. API integration now has sufficient credits and working properly."
   - agent: "testing"
     message: "PRODUCTION TESTING ATTEMPTED: ❌ Cannot complete full UI testing due to authentication requirement (Google OAuth through Emergent Auth). ✅ CODE REVIEW CONFIRMS ALL FIXES: 1) Mascot size reduced to 'sm' (w-24 h-24), 2) User messages fixed (added before input clear), 3) Goal creation uses backend parsed data, 4) Console logging added for debugging, 5) Backend improved with concise 2-3 exchange flow. Authentication flow works correctly but requires real credentials for full testing."
+  - agent: "testing"
+    message: "STARTING VENT FEATURE TESTING: Testing text-only Vent feature flow as requested. Will test: 1) Floating vent button on Home page, 2) Vent page mood selection UI, 3) Theme changes (purple for vent, amber for motivation), 4) Text input and AI responses, 5) No voice/microphone errors. Using test user email: adityak2920@gmail.com"
 ---
 ## Group Chat Feature Implementation (NEW)
 **Date:** 2024-12-14
