@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Lock, Play, Trophy, Flame, ChevronDown, Sparkles, Target } from 'lucide-react';
 import { Gwan } from '../mascot';
 import type { Goal } from '../../types';
+import { useCheckinStore } from '../../stores/checkinStore';
+import { format } from 'date-fns';
 
 interface AdventureHomeProps {
   goals: Goal[];
@@ -252,7 +254,31 @@ function GoalPath({
   // Normalize streak to always be a number
   const streakValue = typeof streak === 'number' ? streak : (streak?.currentStreak || 0);
   
-  const days = useMemo(() => generateDaysFromGoal(goal), [goal]);
+  const checkins = useCheckinStore((state) => state.checkins);
+  const hasCheckedInToday = useCheckinStore((state) => state.hasCheckedInToday);
+  
+  const days = useMemo(() => {
+    const generatedDays = generateDaysFromGoal(goal);
+    
+    // Update day status based on actual check-ins
+    return generatedDays.map((day, idx) => {
+      // Parse the date string to get YYYY-MM-DD format
+      const dayDate = new Date(Date.now() + idx * 86400000);
+      const dateStr = format(dayDate, 'yyyy-MM-dd');
+      
+      // Check if there's a check-in for this date
+      const checkin = checkins.find(c => 
+        (c.goalId === goal.id || c.goalId === goal.goal_id) && 
+        c.date === dateStr
+      );
+      
+      if (checkin && checkin.completed) {
+        return { ...day, status: 'completed' as 'completed' | 'current' | 'locked' };
+      }
+      
+      return day;
+    });
+  }, [goal, checkins]);
   const activeInfo = getActiveDayInfo(goal);
   
   const completedCount = days.filter(d => d.status === 'completed').length;
