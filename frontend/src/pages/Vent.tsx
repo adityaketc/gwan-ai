@@ -223,13 +223,13 @@ export default function Vent() {
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder={isSupported ? "Or type here..." : "Type your message..."}
-            className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-primary-400"
+            className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 focus:ring-teal-400"
             disabled={isLoading}
           />
           <button
             type="submit"
             disabled={!textInput.trim() || isLoading}
-            className="px-6 py-3 bg-primary-500 text-white rounded-xl font-medium hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 bg-teal-500 text-white rounded-xl font-medium hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Send
           </button>
