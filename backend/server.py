@@ -1177,6 +1177,206 @@ async def get_nearby_cohorts(
     return {"cohorts": cohorts}
 
 # ============================================
+# GROUP CHAT MESSAGE ROUTES (NEW)
+# ============================================
+
+ADMIN_EMAIL = "adityak2920@gmail.com"  # Admin user for testing
+
+@app.get("/api/cohorts/{cohort_id}/messages")
+async def get_cohort_messages(
+    cohort_id: str,
+    limit: int = 50,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get messages for a cohort's group chat"""
+    messages = await db.cohort_messages.find(
+        {"cohort_id": cohort_id},
+        {"_id": 0}
+    ).sort("created_at", 1).limit(limit).to_list(length=limit)
+    
+    return {"messages": messages}
+
+@app.post("/api/cohorts/{cohort_id}/messages")
+async def create_cohort_message(
+    cohort_id: str,
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Send a message to cohort group chat"""
+    body = await request.json()
+    
+    message = {
+        "message_id": f"msg_{uuid.uuid4().hex[:12]}",
+        "cohort_id": cohort_id,
+        "user_id": current_user["user_id"],
+        "user_name": current_user["name"],
+        "content": body.get("content", ""),
+        "message_type": body.get("message_type", "text"),
+        "image_url": body.get("image_url"),
+        "audio_url": body.get("audio_url"),
+        "audio_duration": body.get("audio_duration"),
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.cohort_messages.insert_one(message)
+    
+    # Add message ID to cohort
+    await db.cohorts.update_one(
+        {"cohort_id": cohort_id},
+        {"$push": {"messages": message["message_id"]}}
+    )
+    
+    # Remove _id before returning
+    message.pop("_id", None)
+    return message
+
+@app.post("/api/cohorts/{cohort_id}/add-member")
+async def add_member_to_cohort_by_email(
+    cohort_id: str,
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Admin-only: Add a user to cohort by their email"""
+    # Check if current user is admin
+    if current_user.get("email") != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Only admin can add members")
+    
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required")
+    
+    # Find the user by email
+    user_to_add = await db.users.find_one(
+        {"email": email},
+        {"_id": 0}
+    )
+    
+    if not user_to_add:
+        raise HTTPException(status_code=404, detail=f"User with email {email} not found")
+    
+    # Check if user is already in cohort
+    cohort = await db.cohorts.find_one(
+        {"cohort_id": cohort_id},
+        {"_id": 0}
+    )
+    
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Cohort not found")
+    
+    member_ids = [m.get("user_id") for m in cohort.get("members", [])]
+    if user_to_add["user_id"] in member_ids:
+        raise HTTPException(status_code=400, detail="User is already a member of this cohort")
+    
+    # Get user's primary goal for habit info
+    user_goal = await db.goals.find_one(
+        {"user_id": user_to_add["user_id"], "isActive": True},
+        {"_id": 0}
+    )
+    
+    # Add user to cohort members
+    new_member = {
+        "user_id": user_to_add["user_id"],
+        "name": user_to_add.get("name", "New Member"),
+        "emoji": user_goal.get("emoji", "🎯") if user_goal else "🎯",
+        "habit": user_goal.get("name", "general") if user_goal else "general",
+        "joined_at": datetime.now(timezone.utc),
+        "streak": 0
+    }
+    
+    await db.cohorts.update_one(
+        {"cohort_id": cohort_id},
+        {
+            "$push": {"members": new_member},
+            "$inc": {"member_count": 1}
+        }
+    )
+    
+    # Update user's cohort assignment
+    await db.users.update_one(
+        {"user_id": user_to_add["user_id"]},
+        {"$set": {
+            "cohort_data": {
+                "cohort_id": cohort_id,
+                "joined_at": datetime.now(timezone.utc),
+                "is_active": True
+            }
+        }}
+    )
+    
+    return {
+        "success": True,
+        "message": f"Successfully added {user_to_add.get('name', email)} to the cohort",
+        "member": new_member
+    }
+
+@app.get("/api/cohorts/{cohort_id}/members")
+async def get_cohort_members(
+    cohort_id: str,
+    current_user: dict = Depends(get_current_user),
+    db=Depends(get_database)
+):
+    """Get all members of a cohort"""
+    cohort = await db.cohorts.find_one(
+        {"cohort_id": cohort_id},
+        {"_id": 0}
+    )
+    
+    if not cohort:
+        raise HTTPException(status_code=404, detail="Cohort not found")
+    
+    return {"members": cohort.get("members", []), "member_count": cohort.get("member_count", 0)}
+
+# File upload endpoint for images and audio
+@app.post("/api/upload")
+async def upload_file(
+    file: UploadFile = File(...),
+    file_type: str = Form("image"),
+    current_user: dict = Depends(get_current_user)
+):
+    """Upload a file (image or audio) and return the URL"""
+    import base64
+    import os
+    from pathlib import Path
+    
+    # Create uploads directory if not exists
+    upload_dir = Path("/app/uploads")
+    upload_dir.mkdir(exist_ok=True)
+    
+    # Generate unique filename
+    file_ext = Path(file.filename).suffix if file.filename else ".bin"
+    unique_filename = f"{uuid.uuid4().hex[:12]}{file_ext}"
+    file_path = upload_dir / unique_filename
+    
+    # Save file
+    content = await file.read()
+    with open(file_path, "wb") as f:
+        f.write(content)
+    
+    # Return URL (relative to API base)
+    file_url = f"/api/uploads/{unique_filename}"
+    
+    return {"url": file_url, "filename": unique_filename, "file_type": file_type}
+
+# Serve uploaded files
+@app.get("/api/uploads/{filename}")
+async def get_uploaded_file(filename: str):
+    """Serve uploaded files"""
+    from fastapi.responses import FileResponse
+    from pathlib import Path
+    
+    file_path = Path("/app/uploads") / filename
+    
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    return FileResponse(file_path)
+
+# ============================================
 # HEALTH CHECK
 # ============================================
 
