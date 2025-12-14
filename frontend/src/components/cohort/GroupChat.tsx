@@ -43,14 +43,12 @@ export default function GroupChat({
   const [isLoading, setIsLoading] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
-  const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const audioElementsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
 
   const isAdmin = currentUserEmail === ADMIN_EMAIL;
 
