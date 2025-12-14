@@ -33,53 +33,73 @@ export function useVoice(options: UseVoiceOptions = {}) {
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const onTranscriptRef = useRef(onTranscript);
   const onErrorRef = useRef(onError);
+  const autoSubmitRef = useRef(autoSubmitOnSilence);
+  const silenceTimeoutRef = useRef(silenceTimeout);
+  const isInitializedRef = useRef(false);
 
-  // Update refs when callbacks change
-  useEffect(() => {
-    onTranscriptRef.current = onTranscript;
-  }, [onTranscript]);
+  // Update refs when values change (without triggering re-init)
+  useEffect(() => { onTranscriptRef.current = onTranscript; }, [onTranscript]);
+  useEffect(() => { onErrorRef.current = onError; }, [onError]);
+  useEffect(() => { autoSubmitRef.current = autoSubmitOnSilence; }, [autoSubmitOnSilence]);
+  useEffect(() => { silenceTimeoutRef.current = silenceTimeout; }, [silenceTimeout]);
 
+  // Initialize voice service only once
   useEffect(() => {
-    onErrorRef.current = onError;
-  }, [onError]);
+    if (isInitializedRef.current) return;
+    isInitializedRef.current = true;
 
-  useEffect(() => {
+    console.log('[useVoice] Initializing voice service');
     voiceServiceRef.current = new VoiceService({ language, continuous, interimResults: true });
     const service = voiceServiceRef.current;
 
     service.onTranscript((text, isFinal) => {
       onTranscriptRef.current?.(text, isFinal);
-      if (isFinal && autoSubmitOnSilence) {
+      if (isFinal && autoSubmitRef.current) {
         if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
         silenceTimerRef.current = setTimeout(() => {
           if (service.isListening()) service.stopListening();
-        }, silenceTimeout);
+        }, silenceTimeoutRef.current);
       }
     });
 
     service.onError((error) => onErrorRef.current?.(error));
-    service.onStateChange((partial) => setState((prev) => ({ ...prev, ...partial })));
+    service.onStateChange((partial) => {
+      console.log('[useVoice] State change:', partial);
+      setState((prev) => ({ ...prev, ...partial }));
+    });
     setState((prev) => ({ ...prev, isSupported: service.isSupported() }));
 
     return () => {
+      console.log('[useVoice] Cleaning up voice service');
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       service.destroy();
+      isInitializedRef.current = false;
     };
-  }, [language, continuous, autoSubmitOnSilence, silenceTimeout]);
+  }, []); // Empty dependency array - only run once
 
   const startListening = useCallback(async () => {
-    try { await voiceServiceRef.current?.startListening(); }
-    catch (error) { onErrorRef.current?.(error instanceof Error ? error.message : 'Failed to start listening'); }
+    console.log('[useVoice] startListening called');
+    try { 
+      await voiceServiceRef.current?.startListening(); 
+    } catch (error) { 
+      console.error('[useVoice] startListening error:', error);
+      onErrorRef.current?.(error instanceof Error ? error.message : 'Failed to start listening'); 
+    }
   }, []);
 
   const stopListening = useCallback(() => {
+    console.log('[useVoice] stopListening called');
     if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
     voiceServiceRef.current?.stopListening();
   }, []);
 
   const toggleListening = useCallback(async () => {
-    if (state.isListening) stopListening();
-    else await startListening();
+    console.log('[useVoice] toggleListening called, isListening:', state.isListening);
+    if (state.isListening) {
+      stopListening();
+    } else {
+      await startListening();
+    }
   }, [state.isListening, startListening, stopListening]);
 
   const speak = useCallback(async (text: string) => {
