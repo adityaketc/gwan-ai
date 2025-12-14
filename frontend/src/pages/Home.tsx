@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mic, Sparkles } from 'lucide-react';
+import { Mic, Sparkles, MessageCircle } from 'lucide-react';
 import { Header } from '../components/layout';
 import { Gwan } from '../components/mascot';
 import { GoalCard } from '../components/goals';
