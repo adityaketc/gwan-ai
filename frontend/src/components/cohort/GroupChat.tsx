@@ -444,7 +444,7 @@ export default function GroupChat({
             </button>
 
             {/* Text Input */}
-            <div className="flex-1 flex items-center gap-2 bg-neutral-100 rounded-full px-4 py-2">
+            <div className="flex-1 flex items-center gap-2 bg-neutral-100 rounded-full px-4 py-2.5">
               <input
                 type="text"
                 value={inputText}
@@ -452,8 +452,7 @@ export default function GroupChat({
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSendText()}
                 placeholder="Type a message..."
                 disabled={isSending}
-                className="chat-input flex-1 bg-transparent border-0 outline-0 focus:outline-0 focus:ring-0 focus:border-0 text-neutral-900 placeholder:text-neutral-500 text-sm"
-                style={{ outline: 'none', boxShadow: 'none', border: 'none' }}
+                className="flex-1 bg-transparent text-neutral-900 placeholder:text-neutral-500 text-sm"
               />
             </div>
 

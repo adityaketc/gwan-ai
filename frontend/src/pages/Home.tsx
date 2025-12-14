@@ -270,7 +270,7 @@ export default function Home() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => navigate('/vent')}
-        className="fixed bottom-24 right-5 w-14 h-14 z-30 bg-teal-500 rounded-full shadow-lg flex items-center justify-center"
+        className="fixed bottom-24 right-5 w-14 h-14 z-50 bg-teal-500 rounded-full shadow-lg flex items-center justify-center"
         data-testid="floating-vent-btn"
       >
         <Mic className="w-6 h-6 text-white" />

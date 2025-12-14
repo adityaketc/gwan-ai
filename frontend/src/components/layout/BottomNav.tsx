@@ -12,14 +12,14 @@ const navItems = [
 export default function BottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-100 safe-area-bottom z-40">
-      <div className="flex items-center py-2">
+      <div className="flex items-center justify-around py-2 px-4">
         {navItems.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
               cn(
-                'flex-1 flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-colors relative mx-2',
+                'flex flex-col items-center justify-center gap-1 py-2 px-6 rounded-xl transition-colors relative',
                 isActive
                   ? 'text-primary-600'
                   : 'text-neutral-400 hover:text-neutral-600'
