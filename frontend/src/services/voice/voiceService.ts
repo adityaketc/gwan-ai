@@ -130,11 +130,30 @@ class VoiceService {
   async startListening(): Promise<void> {
     if (!this.recognition) throw new Error('Speech recognition not supported');
     if (this.state.isListening) return;
+    
+    // Reset state
     this.updateState({ transcript: '', interimTranscript: '', error: null });
+    
     try {
+      // Stop any ongoing recognition first
+      try {
+        this.recognition.abort();
+      } catch (e) {
+        // Ignore abort errors
+      }
+      
+      // Small delay before starting
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       this.recognition.start();
-    } catch (error) {
-      console.warn('Recognition start error:', error);
+      console.log('[VoiceService] Recognition started');
+    } catch (error: any) {
+      console.warn('[VoiceService] Recognition start error:', error?.message || error);
+      // If already started, that's fine
+      if (error?.message?.includes('already started')) {
+        return;
+      }
+      throw error;
     }
   }
 
