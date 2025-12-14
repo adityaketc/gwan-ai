@@ -174,13 +174,13 @@ export default function Vent() {
             <div className="bg-white rounded-2xl px-4 py-3 border border-neutral-100">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm">🦊</span>
-                <span className="text-xs font-medium text-primary-600">Gwan</span>
+                <span className="text-xs font-medium text-teal-600">Gwan</span>
               </div>
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <motion.div
                     key={i}
-                    className="w-2 h-2 bg-primary-400 rounded-full"
+                    className="w-2 h-2 bg-teal-400 rounded-full"
                     animate={{ y: [0, -5, 0] }}
                     transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.15 }}
                   />
