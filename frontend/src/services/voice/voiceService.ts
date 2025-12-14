@@ -89,16 +89,27 @@ class VoiceService {
     };
 
     this.recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      console.log('[VoiceService] Recognition error:', event.error);
+      // Don't treat 'no-speech' or 'aborted' as fatal errors
+      if (event.error === 'no-speech' || event.error === 'aborted') {
+        console.log('[VoiceService] Non-fatal error, ignoring');
+        return;
+      }
       const errorMessage = this.getErrorMessage(event.error);
       this.updateState({ error: errorMessage, isListening: false });
       this.onErrorCallback?.(errorMessage);
     };
 
     this.recognition.onend = () => {
-      this.updateState({ isListening: false, interimTranscript: '' });
+      console.log('[VoiceService] Recognition ended, wasListening:', this.state.isListening);
+      // Only update state if we were actually listening
+      if (this.state.isListening) {
+        this.updateState({ isListening: false, interimTranscript: '' });
+      }
     };
 
     this.recognition.onstart = () => {
+      console.log('[VoiceService] Recognition started');
       this.updateState({ isListening: true, error: null });
     };
 
