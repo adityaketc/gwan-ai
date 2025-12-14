@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Flame, Heart, Send } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, Flame, Heart, Send, Mic, Square, Keyboard } from 'lucide-react';
 import { ventAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
+import { useVoice } from '../hooks/useVoice';
 
 type Mood = 'vent' | 'motivation' | null;
 
@@ -20,19 +21,51 @@ export default function Vent() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [textInput, setTextInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Voice recognition hook
+  const {
+    isListening,
+    transcript,
+    interimTranscript,
+    startListening,
+    stopListening,
+    clearTranscript,
+    isSupported: isVoiceSupported,
+    error: voiceError,
+  } = useVoice({
+    continuous: false,
+    autoSubmitOnSilence: true,
+    silenceTimeout: 2000,
+  });
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Focus input when mood is selected
+  // Focus input when mood is selected and in text mode
   useEffect(() => {
-    if (mood && inputRef.current) {
+    if (mood && inputMode === 'text' && inputRef.current) {
       inputRef.current.focus();
     }
-  }, [mood]);
+  }, [mood, inputMode]);
+
+  // Handle voice transcript submission
+  useEffect(() => {
+    if (transcript && !isListening && inputMode === 'voice') {
+      handleSendMessage(transcript);
+      clearTranscript();
+    }
+  }, [transcript, isListening, inputMode]);
+
+  // Show error if voice fails
+  useEffect(() => {
+    if (voiceError) {
+      console.error('Voice error:', voiceError);
+    }
+  }, [voiceError]);
 
   // Colors based on mood
   const moodColors = {
