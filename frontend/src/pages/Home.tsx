@@ -33,12 +33,23 @@ export default function Home() {
   const checkins = useCheckinStore((state) => state.checkins);
   const hasCheckedInToday = useCheckinStore((state) => state.hasCheckedInToday);
   const getStreak = useCheckinStore((state) => state.getStreak);
+  
+  // Payment state
+  const hasPaid = usePaymentStore((state) => state.hasPaid);
+  const setPaid = usePaymentStore((state) => state.setPaid);
 
   const [selectedGoal, setSelectedGoal] = useState<Goal | null>(null);
   const [showCheckin, setShowCheckin] = useState(false);
   const [showCoachmark, setShowCoachmark] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(!hasPaid);
   const hasScrolled = useRef(false);
   const coachmarkShown = useRef(false);
+
+  // Handle payment completion
+  const handlePaymentComplete = () => {
+    setPaid();
+    setShowPaywall(false);
+  };
 
   // Fetch goals on mount
   useEffect(() => {
