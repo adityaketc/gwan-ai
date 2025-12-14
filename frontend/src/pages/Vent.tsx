@@ -436,11 +436,24 @@ export default function Vent() {
         {/* Voice Input Mode */}
         {inputMode === 'voice' ? (
           <div className="flex flex-col gap-3">
-            {/* Mode Toggle */}
-            <div className="flex justify-end">
+            {/* Mode Toggle and Method Switch */}
+            <div className="flex justify-between items-center">
+              {showMethodSwitch && (
+                <button
+                  onClick={() => {
+                    setVoiceMethod(voiceMethod === 'webspeech' ? 'whisper' : 'webspeech');
+                    setShowMethodSwitch(false);
+                    webSpeechFailCountRef.current = 0;
+                  }}
+                  className="flex items-center gap-1 text-xs text-amber-600 hover:text-amber-700 transition-colors"
+                >
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  Try {voiceMethod === 'webspeech' ? 'recording mode' : 'live mode'}
+                </button>
+              )}
               <button
                 onClick={() => setInputMode('text')}
-                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors"
+                className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-700 transition-colors ml-auto"
               >
                 <Keyboard className="w-3.5 h-3.5" />
                 Switch to typing
@@ -449,33 +462,49 @@ export default function Vent() {
 
             {/* Voice Button & Status */}
             <div className="flex flex-col items-center gap-3">
-              {/* Recording Animation */}
+              {/* Status Animation */}
               <AnimatePresence>
-                {isRecording && (
+                {(isListening || isRecording) && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="flex items-center gap-2 text-sm text-neutral-600"
                   >
-                    <div className={`w-2 h-2 rounded-full bg-red-500 animate-pulse`} />
-                    <span>Recording... {formatRecordingTime(recordingTime)}</span>
+                    <div className={`w-2 h-2 rounded-full ${voiceMethod === 'webspeech' ? currentColors.message : 'bg-red-500'} animate-pulse`} />
+                    <span>
+                      {voiceMethod === 'webspeech' 
+                        ? 'Listening...' 
+                        : `Recording... ${formatRecordingTime(recordingTime)}`
+                      }
+                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>
 
+              {/* Interim Transcript Display (Web Speech only) */}
+              {voiceMethod === 'webspeech' && interimTranscript && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="w-full p-3 bg-neutral-50 rounded-xl border border-neutral-200"
+                >
+                  <p className="text-sm text-neutral-600 italic">{interimTranscript}</p>
+                </motion.div>
+              )}
+
               {/* Large Voice Button */}
               <motion.button
                 whileTap={{ scale: 0.95 }}
-                onClick={isRecording ? stopRecording : startRecording}
+                onClick={(isListening || isRecording) ? handleVoiceStop : handleVoiceStart}
                 disabled={isLoading}
                 className={`w-20 h-20 rounded-full ${
-                  isRecording 
+                  (isListening || isRecording)
                     ? 'bg-red-500 hover:bg-red-600' 
                     : `${currentColors.button}`
                 } text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center`}
               >
-                {isRecording ? (
+                {(isListening || isRecording) ? (
                   <Square className="w-8 h-8" fill="white" />
                 ) : (
                   <Mic className="w-8 h-8" />
@@ -483,15 +512,26 @@ export default function Vent() {
               </motion.button>
 
               {/* Instruction Text */}
-              <p className="text-xs text-neutral-500 text-center">
-                {isRecording 
-                  ? 'Tap to stop & transcribe' 
+              <p className="text-xs text-neutral-500 text-center max-w-xs">
+                {(isListening || isRecording)
+                  ? voiceMethod === 'webspeech' 
+                    ? 'Tap to stop & send' 
+                    : 'Tap to stop & transcribe'
                   : isLoading
                     ? 'Processing...'
-                    : mood === 'vent' 
-                      ? 'Tap to speak your mind' 
-                      : 'Tap to share what you\'re working on'
+                    : voiceMethod === 'webspeech'
+                      ? mood === 'vent' 
+                        ? '🎤 Tap to speak (real-time)' 
+                        : '🎤 Tap to share (real-time)'
+                      : mood === 'vent' 
+                        ? '🎙️ Tap to record' 
+                        : '🎙️ Tap to record'
                 }
+              </p>
+
+              {/* Method indicator */}
+              <p className="text-[10px] text-neutral-400">
+                {voiceMethod === 'webspeech' ? 'Live transcription' : 'Record & transcribe'}
               </p>
             </div>
           </div>
