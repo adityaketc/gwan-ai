@@ -111,7 +111,7 @@ metadata:
 
 test_plan:
   current_focus: 
-    - "Adventure Path Home Page UI"
+    - "Text-Only Vent Feature Flow"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
