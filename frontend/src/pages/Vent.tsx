@@ -407,8 +407,8 @@ export default function Vent() {
             >
               {message.role === 'assistant' && (
                 <div className="flex items-center gap-1.5 mb-1">
-                  <div className="w-3.5 h-3.5 flex-shrink-0">
-                    <Gwan state="playful" size="sm" noAnimation />
+                  <div className="w-4 h-4 flex-shrink-0">
+                    <Gwan state="playful" size="xs" noAnimation />
                   </div>
                   <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
                 </div>
@@ -422,8 +422,8 @@ export default function Vent() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
             <div className="bg-white rounded-2xl px-4 py-3 border border-neutral-100">
               <div className="flex items-center gap-1.5 mb-1">
-                <div className="w-3.5 h-3.5 flex-shrink-0">
-                  <Gwan state="thinking" size="sm" noAnimation />
+                <div className="w-4 h-4 flex-shrink-0">
+                  <Gwan state="thinking" size="xs" noAnimation />
                 </div>
                 <span className={`text-xs font-medium ${currentColors.text}`}>Gwan</span>
               </div>
