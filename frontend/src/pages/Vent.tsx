@@ -72,7 +72,6 @@ export default function Vent() {
 
     setMessages((prev) => [...prev, userMessage]);
     setTextInput('');
-    clearTranscript();
     setIsLoading(true);
 
     try {
