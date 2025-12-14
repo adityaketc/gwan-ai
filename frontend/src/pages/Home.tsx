@@ -9,7 +9,7 @@ import { DailyCheckin } from '../components/checkin';
 import AdventureHome from '../components/journey/AdventureHome';
 import { Card, Button } from '../components/ui';
 import Coachmark from '../components/ui/Coachmark';
-import { PaywallModal } from '../components/paywall';
+import { PaywallOverlay } from '../components/paywall';
 import { useUserStore } from '../stores/userStore';
 import { useGoalStore } from '../stores/goalStore';
 import { useCheckinStore } from '../stores/checkinStore';
