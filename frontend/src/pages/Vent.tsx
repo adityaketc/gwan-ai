@@ -5,6 +5,7 @@ import { ArrowLeft, Flame, Heart, Send, Mic, Square, Keyboard, AlertCircle } fro
 import { ventAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
 import { useVoice } from '../hooks/useVoice';
+import { Gwan } from '../components/mascot';
 
 type Mood = 'vent' | 'motivation' | null;
 
