@@ -1427,6 +1427,7 @@ async def root():
 # ============================================
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from emergentintegrations.llm.openai import OpenAISpeechToText
 
 VENT_SYSTEM_PROMPTS = {
     "vent": """You are Gwan, a warm and empathetic AI companion in a habit-building app. 
