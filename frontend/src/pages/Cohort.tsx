@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2, MapPin, Users, TrendingUp } from 'lucide-react';
+import { Loader2, MapPin, Users, TrendingUp, Zap } from 'lucide-react';
 import { Button, Card } from '../components/ui';
 import LocationPrompt from '../components/cohort/LocationPrompt';
 import GroupChat from '../components/cohort/GroupChat';
 import AddMemberModal from '../components/cohort/AddMemberModal';
 import { cohortAPI } from '../services/api';
 import { useUserStore } from '../stores/userStore';
+
+const ADMIN_EMAIL = 'adityak2920@gmail.com';
+const TEST_COHORT_ID = 'cohort_test_bangalore';
 
 interface Cohort {
   cohort_id: string;
