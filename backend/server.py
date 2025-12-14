@@ -1500,7 +1500,7 @@ Your role:
 
 You're not a therapist - you're a supportive friend who listens."""
 
-@app.post("/api/vent/chat")
+@app.post("/api/vent/message")
 async def vent_chat(
     request: Request,
     current_user: dict = Depends(get_current_user),
