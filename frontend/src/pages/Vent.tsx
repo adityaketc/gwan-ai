@@ -218,7 +218,7 @@ export default function Vent() {
             </p>
             <p className="text-sm text-neutral-500 max-w-sm mx-auto">
               {mood === 'vent'
-                ? "Tap the mic and start talking, or type below."
+                ? "Type whatever you're feeling - I'm just here to listen."
                 : "Let's turn that energy into action! 🔥"}
             </p>
           </motion.div>
