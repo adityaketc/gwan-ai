@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { format, parseISO, differenceInDays, subDays } from 'date-fns';
 import type { Checkin, SkipReason, Streak } from '../types';
+import { checkinsAPI } from '../services/api';
 
 interface CheckinState {
   checkins: Checkin[];
@@ -21,14 +22,29 @@ export const useCheckinStore = create<CheckinState>()(
     (set, get) => ({
       checkins: [],
 
-      addCheckin: (checkinData) => {
-        const newCheckin: Checkin = {
-          ...checkinData,
-          id: crypto.randomUUID(),
-          createdAt: new Date(),
-        };
-        set((state) => ({ checkins: [...state.checkins, newCheckin] }));
-        return newCheckin;
+      addCheckin: async (checkinData) => {
+        try {
+          // Call backend API to create check-in
+          const savedCheckin = await checkinsAPI.create(checkinData);
+          
+          // Add to local state
+          const newCheckin: Checkin = {
+            ...savedCheckin,
+            createdAt: savedCheckin.created_at ? new Date(savedCheckin.created_at) : new Date(),
+          };
+          set((state) => ({ checkins: [...state.checkins, newCheckin] }));
+          return newCheckin;
+        } catch (error) {
+          console.error('Failed to create check-in:', error);
+          // Fallback to local-only if API fails
+          const newCheckin: Checkin = {
+            ...checkinData,
+            id: crypto.randomUUID(),
+            createdAt: new Date(),
+          };
+          set((state) => ({ checkins: [...state.checkins, newCheckin] }));
+          return newCheckin;
+        }
       },
 
       updateCheckin: (id, updates) =>
