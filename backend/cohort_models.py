@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List, Literal
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Cohort Models
 class CohortMember(BaseModel):
@@ -12,6 +12,7 @@ class CohortMember(BaseModel):
     streak: int = 0
 
 class CohortPost(BaseModel):
+    """Legacy post model - kept for backward compatibility"""
     post_id: str
     user_id: str
     user_name: str
@@ -20,7 +21,33 @@ class CohortPost(BaseModel):
     post_type: Literal['text', 'checkin', 'milestone', 'image'] = 'text'
     likes: List[str] = Field(default_factory=list)
     comments: List[dict] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# NEW: Message model for group chat
+class CohortMessage(BaseModel):
+    """Message model for WhatsApp-style group chat"""
+    message_id: str
+    cohort_id: str
+    user_id: str
+    user_name: str
+    content: str
+    message_type: Literal['text', 'image', 'audio'] = 'text'
+    image_url: Optional[str] = None
+    audio_url: Optional[str] = None
+    audio_duration: Optional[float] = None  # Duration in seconds
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CohortMessageCreate(BaseModel):
+    """Create message request model"""
+    content: str = ""
+    message_type: Literal['text', 'image', 'audio'] = 'text'
+    image_url: Optional[str] = None
+    audio_url: Optional[str] = None
+    audio_duration: Optional[float] = None
+
+class AddMemberRequest(BaseModel):
+    """Request model for admin to add member by email"""
+    email: str
 
 class Cohort(BaseModel):
     cohort_id: str
