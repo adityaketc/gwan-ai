@@ -276,68 +276,24 @@ export default function Vent() {
 
       {/* Input Area */}
       <div className="bg-white border-t border-neutral-200 p-4">
-        {/* Error Message */}
-        {error && (
-          <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-xl">
-            <p className="text-sm text-amber-800">{error}</p>
-          </div>
-        )}
-        
-        {/* Voice Input */}
-        {isSupported && !error && (
-          <div className="mb-4">
-            <div className="flex flex-col items-center gap-3">
-              <VoiceButton
-                isListening={isListening}
-                isSupported={isSupported}
-                onToggle={toggleListening}
-                size="lg"
-                disabled={isLoading}
-              />
-              {(isListening || transcript || interimTranscript) && (
-                <TranscriptDisplay
-                  transcript={transcript}
-                  interimTranscript={interimTranscript}
-                  isListening={isListening}
-                  className="min-h-[40px]"
-                />
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Text Input */}
         <form onSubmit={handleTextSubmit} className="flex gap-2">
           <input
+            ref={inputRef}
             type="text"
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
-            placeholder={error ? "Type your message..." : (isSupported ? "Or type here..." : "Type your message...")}
-            className={`flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 ${currentColors.ring}`}
+            placeholder={mood === 'vent' ? "What's on your mind..." : "What are you working on..."}
+            className={`flex-1 px-4 py-3 rounded-xl border border-neutral-200 focus:outline-none focus:ring-2 ${currentColors.ring} focus:border-transparent`}
             disabled={isLoading}
-            autoFocus={!!error}
           />
           <button
             type="submit"
             disabled={!textInput.trim() || isLoading}
-            className={`px-6 py-3 ${currentColors.button} text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
+            className={`px-4 py-3 ${currentColors.button} text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
           >
-            Send
+            <Send className="w-5 h-5" />
           </button>
         </form>
-        
-        {/* Retry voice button when there's an error */}
-        {error && isSupported && (
-          <button
-            onClick={() => {
-              clearTranscript();
-              toggleListening();
-            }}
-            className={`mt-3 text-sm ${currentColors.text} hover:opacity-80 w-full text-center`}
-          >
-            Try voice again
-          </button>
-        )}
       </div>
     </div>
   );
