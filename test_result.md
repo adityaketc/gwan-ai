@@ -199,6 +199,10 @@ agent_communication:
     message: "STARTING UI FIXES TESTING: Testing all reported UI fixes on Gwan app. Will test: 1) Floating vent button clickability above paywall, 2) Mood-aware vent flow with proper AI responses, 3) Chat input UI without focus border issues, 4) Bottom navigation spacing improvements. Using test user: adityak2920@gmail.com"
   - agent: "testing"
     message: "UI FIXES CODE REVIEW COMPLETED: ✅ All 4 reported fixes verified through code analysis. 1) Floating vent button z-index changed from z-30 to z-50 (Home.tsx:273), 2) Chat input UI cleaned up with transparent background and no focus outline (GroupChat.tsx:447-456), 3) Bottom nav spacing fixed with justify-around and px-4 padding (BottomNav.tsx:15), 4) Backend duplicate endpoint removed, only mood-aware /api/vent/message exists (server.py:1461-1514). Unable to test UI directly due to authentication requiring real Google OAuth credentials, but code implementation is correct."
+  - agent: "main"
+    message: "Restored voice-first Vent feature on Gwan app. Key changes: 1) Changed home screen icon from Mic (🎤) to Heart (❤️) with purple-pink gradient, 2) Restored voice input as PRIMARY input method in Vent chat, 3) Added toggle between voice and text input modes, 4) Voice recognition uses Web Speech API with proper error handling. Files modified: Home.tsx (icon change), Vent.tsx (voice-first UI), useVoice.ts hook. NEEDS TESTING of voice functionality and UI changes."
+  - agent: "testing"
+    message: "STARTING VOICE-FIRST VENT TESTING: Testing restored voice-first Vent feature. Will test: 1) Heart icon with gradient on Home page, 2) Navigation to /vent, 3) Voice-first UI in vent chat (default voice mode), 4) Voice button functionality and listening states, 5) Toggle between voice/text modes, 6) Voice input in both vent and motivation moods. Using test user: adityak2920@gmail.com"
 ---
 ## Group Chat Feature Implementation (NEW)
 **Date:** 2024-12-14
